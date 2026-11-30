@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Records & CSV Report – Bio Vault</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #060913;
+            --panel: #0d1323;
+            --panel2: #090e1a;
+            --line: #1b2640;
+            --text: #eef2fb;
+            --muted: #8a97b4;
+            --green: #34d399;
+            --red: #f87171;
+            --blue: #38bdf8;
+            --amber: #fbbf24;
+            --grad: linear-gradient(135deg, #0ea5e9, #10b981);
+            color-scheme: dark;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #0e1c36 0%, var(--bg) 55%);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            padding: 20px;
+            min-height: 100vh
+        }
+
+        .wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: grid;
+            gap: 20px;
+            padding-bottom: 60px
+        }
+
+        /* Topbar */
+        .topbar {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .brand-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: var(--grad);
+            color: #04121a;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 16px;
+            flex-shrink: 0
+        }
+
+        .status-pill {
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--muted)
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .03em;
+            color: var(--green);
+            background: rgba(52, 211, 153, .1);
+            border: 1px solid rgba(52, 211, 153, .3);
+            padding: 5px 12px;
+            border-radius: 999px
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: transparent;
+            color: var(--blue);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none
+        }
+
+        .back-btn:hover {
+            background: rgba(56, 189, 248, .08)
+        }
+
+        /* Main card */
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 26px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, .35)
+        }
+
+        h2 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            margin: 8px 0 4px
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 13.5px;
+            line-height: 1.5
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--blue);
+            background: rgba(56, 189, 248, .08);
+            border: 1px solid rgba(56, 189, 248, .25);
+            padding: 3px 8px;
+            border-radius: 7px;
+            display: inline-block
+        }
+
+        /* Header row */
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 22px
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--blue);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 9px 15px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap
+        }
+
+        .btn-ghost:hover {
+            background: rgba(56, 189, 248, .08)
+        }
+
+        .btn-export {
+            background: var(--grad);
+            color: #04121a;
+            border: 0;
+            border-radius: 10px;
+            padding: 9px 18px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap
+        }
+
+        .btn-export:hover {
+            filter: brightness(1.07)
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 22px
+        }
+
+        .stat {
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 16px 20px
+        }
+
+        .stat span {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .07em;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 8px
+        }
+
+        .stat b {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -.02em
+        }
+
+        .stat.yes {
+            border-color: rgba(52, 211, 153, .3);
+            background: rgba(52, 211, 153, .05)
+        }
+
+        .stat.yes span,
+        .stat.yes b {
+            color: var(--green)
+        }
+
+        .stat.no {
+            border-color: rgba(248, 113, 113, .3);
+            background: rgba(248, 113, 113, .05)
+        }
+
+        .stat.no span,
+        .stat.no b {
+            color: var(--red)
+        }
+
+        .stat.free {
+            border-color: rgba(56, 189, 248, .3);
+            background: rgba(56, 189, 248, .05)
+        }
+
+        .stat.free span,
+        .stat.free b {
+            color: var(--blue)
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px
+        }
+
+        .search-input {
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            color: var(--text);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font: inherit;
+            font-size: 13.5px;
+            width: 280px;
+            max-width: 100%
+        }
+
+        .search-input:focus {
+            outline: 2px solid var(--blue);
+            outline-offset: 2px
+        }
+
+        .filter-group {
+            display: flex;
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden
+        }
+
+        .filter-btn {
+            background: transparent;
+            color: var(--muted);
+            border: 0;
+            padding: 9px 16px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .15s
+        }
+
+        .filter-btn.active {
+            background: rgba(56, 189, 248, .15);
+            color: var(--blue)
+        }
+
+        .filter-btn:hover:not(.active) {
+            color: var(--text)
+        }
+
+        /* Table */
+        .tablebox {
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            overflow-x: auto;
+            background: var(--panel2)
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px
+        }
+
+        thead tr {
+            background: var(--panel)
+        }
+
+        th {
+            text-align: left;
+            font-size: 11px;
+            letter-spacing: .07em;
+            color: var(--muted);
+            padding: 14px 18px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--line)
+        }
+
+        td {
+            padding: 14px 18px;
+            border-top: 1px solid rgba(27, 38, 64, .7);
+            font-size: 14px;
+            vertical-align: middle
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, .018)
+        }
+
+        .slot-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--blue);
+            background: rgba(56, 189, 248, .1);
+            border: 1px solid rgba(56, 189, 248, .3);
+            padding: 5px 10px;
+            border-radius: 8px;
+            white-space: nowrap
+        }
+
+        .id-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--green);
+            background: rgba(52, 211, 153, .08);
+            border: 1px solid rgba(52, 211, 153, .25);
+            padding: 5px 10px;
+            border-radius: 8px;
+            white-space: nowrap
+        }
+
+        .status-yes {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--green);
+            background: rgba(52, 211, 153, .1);
+            border: 1px solid rgba(52, 211, 153, .3);
+            padding: 5px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px
+        }
+
+        .status-no {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--red);
+            background: rgba(248, 113, 113, .1);
+            border: 1px solid rgba(248, 113, 113, .3);
+            padding: 5px 12px;
+            border-radius: 999px;
+            white-space: nowrap
+        }
+
+        .del-btn {
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--red);
+            background: rgba(248, 113, 113, .1);
+            border: 1px solid rgba(248, 113, 113, .3);
+            border-radius: 9px;
+            padding: 7px 14px;
+            cursor: pointer;
+            white-space: nowrap
+        }
+
+        .del-btn:hover {
+            background: rgba(248, 113, 113, .2)
+        }
+
+        .empty-row td {
+            text-align: center;
+            padding: 36px;
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            left: 20px;
+            bottom: 20px;
+            background: var(--panel);
+            border: 1px solid var(--green);
+            color: var(--text);
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+            z-index: 999;
+            animation: fadeUp .3s ease
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @media(max-width:760px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .search-input {
+                width: 100%
+            }
+        }
+
+        @media(max-width:500px) {
+            .stats {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div class="brand">
+                <div class="brand-badge">BV</div>
+                <div>
+                    <strong style="font-size:15px;display:block;">Bio Vault</strong>
+                    <span style="font-size:12px;color:var(--muted);">Student Records Dashboard</span>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span id="mqttStatus" class="status-pill">⏳ Connecting Live…</span>
+                <span id="dbStatus" class="status-pill">Supabase: Checking…</span>
+                <button class="btn-ghost" onclick="loadRecords(true)">↻ Sync</button>
+                <a href="index1_4.html" class="back-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Main Records Card -->
+        <section class="card">
+            <!-- Header -->
+            <div class="sheet-header">
+                <div>
+                    <span class="tag">2. Live Verification Sheet</span>
+                    <h2>Student Records &amp; CSV Report</h2>
+                    <p class="sub">Synced with Supabase (<span class="mono">student_fingerprints</span>). Verified scans
+                        automatically trigger <strong>Yes</strong>.</p>
+                </div>
+                <div class="toolbar-right">
+                    <button class="btn-ghost" onclick="resetAllStatus()">Reset All to "No"</button>
+                    <button class="btn-export" onclick="exportCSV()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        Export CSV / Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat"><span>TOTAL ENROLLED</span><b id="sTotal">0</b></div>
+                <div class="stat yes"><span>VERIFIED (YES)</span><b id="sYes">0</b></div>
+                <div class="stat no"><span>PENDING (NO)</span><b id="sNo">0</b></div>
+                <div class="stat free"><span>FREE SENSOR SLOTS</span><b id="sFree">300</b></div>
+            </div>
+
+            <!-- Search & Filter -->
+            <div class="toolbar">
+                <input class="search-input" id="searchBox" placeholder="Search name, ID, email, or slot…"
+                    oninput="renderTable()">
+                <div class="filter-group">
+                    <button class="filter-btn active" onclick="setFilter('ALL',this)">All</button>
+                    <button class="filter-btn" onclick="setFilter('YES',this)">Verified (Yes)</button>
+                    <button class="filter-btn" onclick="setFilter('NO',this)">Pending (No)</button>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="tablebox">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>SLOT</th>
+                            <th>STUDENT NAME</th>
+                            <th>STUDENT ID</th>
+                            <th>EMAIL</th>
+                            <th>VERIFIED</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows">
+                        <tr class="empty-row">
+                            <td colspan="6">Loading records from Supabase…</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <script>
+        const SUPABASE_URL = 'https://xxjkujrihaguooycpevx.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh4amt1anJpaGFndW9veWNwZXZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjE0ODAsImV4cCI6MjExMTMzNzQ4MH0.dgpCWnsAoI4YpxnNp2Hy0kW5MfM6klbRRFOpiAmWU2g';
+
+        let mqttClient;
+        let dbRows = [];
+        let currentFilter = 'ALL';
+        const verifiedMap = new Map(); // slot (Number) -> verified timestamp string
+        const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('biovault_sync') : null;
+        const $ = id => document.getElementById(id);
+
+        function showToast(txt) {
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.textContent = txt;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3200);
+        }
+
+        /* ============ CROSS-TAB & STORAGE SYNC ============ */
+        function loadVerifiedStorage() {
+            try {
+                const raw = localStorage.getItem('biovault_verified');
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                verifiedMap.clear();
+                Object.entries(parsed).forEach(([slot, ts]) => {
+                    verifiedMap.set(Number(slot), ts);
+                });
+            } catch (e) {
+                console.warn('Failed reading biovault_verified:', e);
+            }
+        }
+
+        function saveVerifiedStorage() {
+            try {
+                const obj = Object.fromEntries(verifiedMap);
+                localStorage.setItem('biovault_verified', JSON.stringify(obj));
+                if (syncChannel) {
+                    syncChannel.postMessage({ type: 'verified_update', data: obj });
+                }
+            } catch (e) {
+                console.warn('Failed saving biovault_verified:', e);
+            }
+        }
+
+        function syncVerifiedFromRows(rows) {
+            let changed = false;
+            rows.forEach(row => {
+                const slotNum = Number(row.slot);
+                const isVerified =
+                    row.verified === true ||
+                    String(row.verified || '').toLowerCase() === 'yes' ||
+                    row.is_verified === true ||
+                    String(row.status || '').toLowerCase() === 'yes' ||
+                    String(row.status || '').toLowerCase() === 'verified' ||
+                    Boolean(row.verified_at);
+
+                if (isVerified && !verifiedMap.has(slotNum)) {
+                    const label = row.verified_at
+                        ? new Date(row.verified_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }).toUpperCase()
+                        : 'YES';
+                    verifiedMap.set(slotNum, label);
+                    changed = true;
+                }
+            });
+            if (changed) saveVerifiedStorage();
+        }
+
+        // Listen for real-time updates from index1_4.html
+        if (syncChannel) {
+            syncChannel.onmessage = e => {
+                const msg = e.data || {};
+                if (msg.type === 'verified_update' && msg.data) {
+                    verifiedMap.clear();
+                    Object.entries(msg.data).forEach(([slot, ts]) => verifiedMap.set(Number(slot), ts));
+                    renderTable();
+                } else if (msg.type === 'reset_all') {
+                    verifiedMap.clear();
+                    renderTable();
+                }
+            };
+        }
+
+        window.addEventListener('storage', e => {
+            if (e.key === 'biovault_verified') {
+                loadVerifiedStorage();
+                renderTable();
+            }
+        });
+
+        /* ============ SUPABASE API ============ */
+        function supabaseHeaders(extra = {}) {
+            return {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json',
+                ...extra
+            };
+        }
+
+        async function supabaseMarkVerified(slot) {
+            const url = `${SUPABASE_URL}/rest/v1/student_fingerprints?slot=eq.${encodeURIComponent(slot)}`;
+            const sample = dbRows[0] || {};
+            const candidates = [];
+
+            const detected = {};
+            if ('verified' in sample) detected.verified = typeof sample.verified === 'string' ? 'Yes' : true;
+            if ('is_verified' in sample) detected.is_verified = true;
+            if ('status' in sample) detected.status = 'Yes';
+            if ('verified_at' in sample) detected.verified_at = new Date().toISOString();
+
+            if (Object.keys(detected).length > 0) {
+                candidates.push(detected);
+            } else {
+                candidates.push(
+                    { verified: true, verified_at: new Date().toISOString() },
+                    { verified: true },
+                    { status: 'Yes' }
+                );
+            }
+
+            for (const payload of candidates) {
+                const res = await fetch(url, {
+                    method: 'PATCH',
+                    headers: supabaseHeaders({ 'Prefer': 'return=minimal' }),
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) return true;
+            }
+            return false;
+        }
+
+        async function supabaseResetAll() {
+            const url = `${SUPABASE_URL}/rest/v1/student_fingerprints?slot=gte.0`;
+            const sample = dbRows[0] || {};
+            const candidates = [];
+
+            const detected = {};
+            if ('verified' in sample) detected.verified = typeof sample.verified === 'string' ? 'No' : false;
+            if ('is_verified' in sample) detected.is_verified = false;
+            if ('status' in sample) detected.status = 'No';
+            if ('verified_at' in sample) detected.verified_at = null;
+
+            if (Object.keys(detected).length > 0) {
+                candidates.push(detected);
+            } else {
+                candidates.push(
+                    { verified: false, verified_at: null },
+                    { verified: false },
+                    { status: 'No' }
+                );
+            }
+
+            for (const payload of candidates) {
+                const res = await fetch(url, {
+                    method: 'PATCH',
+                    headers: supabaseHeaders({ 'Prefer': 'return=minimal' }),
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) return true;
+            }
+            return false;
+        }
+
+        async function loadRecords(manual = false) {
+            try {
+                loadVerifiedStorage();
+                const res = await fetch(
+                    `${SUPABASE_URL}/rest/v1/student_fingerprints?select=*&order=slot.asc`,
+                    { headers: supabaseHeaders() }
+                );
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                dbRows = await res.json();
+                syncVerifiedFromRows(dbRows);
+                $('dbStatus').textContent = `Supabase: Connected ✅ (${dbRows.length} rows)`;
+                renderTable();
+                if (manual) showToast('↻ Synced with Supabase');
+            } catch (err) {
+                $('dbStatus').textContent = `Supabase: Error ❌ (${err.message})`;
+                $('rows').innerHTML = `<tr class="empty-row"><td colspan="6">Failed to load: ${err.message}</td></tr>`;
+            }
+        }
+
+        async function deleteSlot(slot) {
+            if (!confirm(`Delete slot ${slot} from Supabase?`)) return;
+            try {
+                const res = await fetch(
+                    `${SUPABASE_URL}/rest/v1/student_fingerprints?slot=eq.${encodeURIComponent(slot)}`,
+                    { method: 'DELETE', headers: supabaseHeaders() }
+                );
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                verifiedMap.delete(Number(slot));
+                saveVerifiedStorage();
+                showToast(`🗑️ Deleted Slot ${slot} from Supabase`);
+                await loadRecords();
+            } catch (err) {
+                showToast(`❌ Delete failed: ${err.message}`);
+            }
+        }
+
+        /* ============ LIVE MQTT LISTENER (INSTANT SHEET UPDATE) ============ */
+        function initMqtt() {
+            if (typeof mqtt === 'undefined') return;
+            const clientId = 'records_' + Math.random().toString(16).slice(2, 10);
+            const brokerUrl = location.protocol === 'https:'
+                ? 'wss://broker.hivemq.com:8884/mqtt'
+                : 'ws://broker.hivemq.com:8000/mqtt';
+
+            mqttClient = mqtt.connect(brokerUrl, {
+                clientId,
+                reconnectPeriod: 3000,
+                connectTimeout: 20000
+            });
+
+            mqttClient.on('connect', () => {
+                $('mqttStatus').textContent = 'Live Sync: On ✅';
+                mqttClient.subscribe('biometric/fingerprint/verified');
+                mqttClient.subscribe('biometric/fingerprint/enrolled');
+                mqttClient.subscribe('biometric/fingerprint/deleted');
+            });
+
+            mqttClient.on('reconnect', () => { $('mqttStatus').textContent = '⏳ Reconnecting…'; });
+            mqttClient.on('offline', () => { $('mqttStatus').textContent = 'Live Sync: Offline ⚠️'; });
+
+            mqttClient.on('message', async (topic, payload) => {
+                let msg;
+                try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
+
+                if (topic.endsWith('verified') && msg.success) {
+                    const rawSlot = msg.slot !== undefined ? msg.slot : (msg.id !== undefined ? msg.id : msg.fingerId);
+                    if (rawSlot !== undefined) {
+                        const slotNum = Number(rawSlot);
+                        const timeStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }).toUpperCase();
+                        verifiedMap.set(slotNum, timeStr);
+                        saveVerifiedStorage();
+                        renderTable();
+                        await supabaseMarkVerified(slotNum);
+                        const student = dbRows.find(r => Number(r.slot) === slotNum);
+                        showToast(`✅ Verified: ${student?.name || 'Slot ' + slotNum} → YES`);
+                    }
+                    return;
+                }
+
+                if (topic.endsWith('enrolled') && msg.success) {
+                    const slotNum = Number(msg.slot);
+                    verifiedMap.delete(slotNum);
+                    saveVerifiedStorage();
+                    setTimeout(() => loadRecords(), 700);
+                    return;
+                }
+
+                if (topic.endsWith('deleted') && msg.success) {
+                    const slotNum = Number(msg.slot);
+                    verifiedMap.delete(slotNum);
+                    saveVerifiedStorage();
+                    setTimeout(() => loadRecords(), 700);
+                }
+            });
+        }
+
+        /* ============ TABLE & CONTROLS ============ */
+        function setFilter(filter, btn) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = $('rows');
+            const query = ($('searchBox')?.value || '').trim().toLowerCase();
+            const total = dbRows.length;
+            const yesCount = dbRows.filter(r => verifiedMap.has(Number(r.slot))).length;
+            const noCount = Math.max(0, total - yesCount);
+
+            $('sTotal').textContent = total;
+            $('sYes').textContent = yesCount;
+            $('sNo').textContent = noCount;
+            $('sFree').textContent = Math.max(0, 300 - total);
+
+            const filtered = dbRows.filter(r => {
+                const isYes = verifiedMap.has(Number(r.slot));
+                if (currentFilter === 'YES' && !isYes) return false;
+                if (currentFilter === 'NO' && isYes) return false;
+                if (!query) return true;
+                return (
+                    String(r.slot).includes(query) ||
+                    (r.name || '').toLowerCase().includes(query) ||
+                    (r.sid || '').toLowerCase().includes(query) ||
+                    (r.email || '').toLowerCase().includes(query)
+                );
+            });
+
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No matching student records found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            filtered.forEach(r => {
+                const slotNum = Number(r.slot);
+                const vTime = verifiedMap.get(slotNum);
+                const tr = document.createElement('tr');
+
+                const slotTd = document.createElement('td');
+                slotTd.innerHTML = `<span class="slot-pill">Slot ${slotNum}</span>`;
+
+                const nameTd = document.createElement('td');
+                nameTd.innerHTML = `<strong>${r.name || '—'}</strong>`;
+
+                const sidTd = document.createElement('td');
+                sidTd.innerHTML = `<span class="id-pill">${r.sid || '—'}</span>`;
+
+                const emailTd = document.createElement('td');
+                emailTd.textContent = r.email || '—';
+
+                const verTd = document.createElement('td');
+                verTd.innerHTML = vTime
+                    ? `<span class="status-yes">Yes${vTime !== 'YES' ? ` • ${vTime}` : ''}</span>`
+                    : `<span class="status-no">No</span>`;
+
+                const actTd = document.createElement('td');
+                const delBtn = document.createElement('button');
+                delBtn.className = 'del-btn';
+                delBtn.textContent = 'Delete';
+                delBtn.onclick = () => deleteSlot(slotNum);
+                actTd.appendChild(delBtn);
+
+                tr.append(slotTd, nameTd, sidTd, emailTd, verTd, actTd);
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function resetAllStatus() {
+            verifiedMap.clear();
+            saveVerifiedStorage();
+            if (syncChannel) syncChannel.postMessage({ type: 'reset_all' });
+            renderTable();
+            await supabaseResetAll();
+            showToast('🔄 All statuses reset to "No"');
+        }
+
+        function exportCSV() {
+            if (!dbRows.length) { showToast('⚠️ No records to export'); return; }
+            const headers = ['Slot', 'Student_Name', 'Student_ID', 'Email', 'Verified', 'Verified_Time'];
+            const csvRows = dbRows.map(r => {
+                const slotNum = Number(r.slot);
+                const vTime = verifiedMap.get(slotNum);
+                return [
+                    slotNum,
+                    `"${(r.name || '').replace(/"/g, '""')}"`,
+                    `"${(r.sid || '').replace(/"/g, '""')}"`,
+                    `"${(r.email || '').replace(/"/g, '""')}"`,
+                    vTime ? 'Yes' : 'No',
+                    vTime ? `"${vTime}"` : '""'
+                ].join(',');
+            });
+            const csv = '\uFEFF' + [headers.join(','), ...csvRows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `biometric_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('📄 CSV downloaded');
+        }
+
+        window.addEventListener('load', () => {
+            loadVerifiedStorage();
+            initMqtt();
+            loadRecords();
+        });
+    </script>
+</body>
+
+</html>

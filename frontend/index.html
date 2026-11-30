@@ -1,638 +1,1600 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bio Vault – ESP32 &amp; Supabase Attendance</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#070b14; --panel:#0e1424; --panel2:#0a0f1c; --line:#1c2640; --text:#eef2fb; --muted:#8a96b2;
-  --green:#34d399; --red:#f0707f; --blue:#38bdf8; --grad:linear-gradient(135deg,#0ea5e9,#10b981);
-  color-scheme:dark;
-}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;padding:24px;min-height:100vh}
-.wrap{max-width:1040px;margin:0 auto;display:grid;gap:24px;padding-bottom:80px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:28px}
-.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 24px}
-.status-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted)}
-.status-pill{background:var(--panel2);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
-.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--green);background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35);padding:6px 14px;border-radius:999px}
-h1,h2{font-weight:800;letter-spacing:-.02em;margin:14px 0 6px}
-h2{font-size:28px}
-h3{font-size:18px;font-weight:700;margin-bottom:10px}
-.sub{color:var(--muted);font-size:14px}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:20px}
-.subcard{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px}
-input,select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:12px 14px;font:inherit;font-size:14px;width:100%}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.btn{background:var(--grad);color:#04121a;border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;width:100%}
-.btn:hover{filter:brightness(1.06)}
-.btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--line);padding:8px 14px;font-size:13px;width:auto}
-.btn.danger{background:rgba(240,112,127,.14);color:var(--red);border:1px solid rgba(240,112,127,.35)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}
-.stat{border:1px solid var(--line);background:var(--panel2);border-radius:20px;padding:18px}
-.stat span{font-size:13px;color:var(--muted);font-weight:500}.stat b{display:block;font-size:30px;margin-top:6px}
-.stat.p{border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.06)}.stat.p span,.stat.p b{color:var(--green)}
-.stat.b{border-color:rgba(56,189,248,.3);background:rgba(56,189,248,.06)}.stat.b span,.stat.b b{color:var(--blue)}
-.tablebox{border:1px solid var(--line);border-radius:20px;overflow-x:auto;background:var(--panel2)}
-table{width:100%;border-collapse:collapse;min-width:640px}
-th{text-align:left;font-size:12px;letter-spacing:.06em;color:var(--muted);padding:16px 18px;font-weight:600}
-td{padding:14px 18px;border-top:1px solid var(--line);font-size:14px}
-td small{display:block;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12px;margin-top:3px}
-.mono{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--blue);background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);padding:4px 9px;border-radius:8px;display:inline-block}
-.pill{font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid;display:inline-block}
-.pill.P{color:var(--green);background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.35)}
-.pill.A{color:var(--muted);background:rgba(138,150,178,.1);border-color:rgba(138,150,178,.3)}
-.hidden{display:none !important}
-.toast{position:fixed;left:20px;bottom:20px;background:var(--panel);border:1px solid var(--green);color:var(--text);padding:12px 16px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:999}
-/* pin lock */
-#pinGate{position:fixed;inset:0;background:radial-gradient(circle at top right,#10203a 0%,var(--bg) 65%);display:grid;place-items:center;padding:20px;z-index:1000}
-.pin-card{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:30px;display:grid;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.65);text-align:center}
-.pin-ico{width:54px;height:54px;margin:0 auto 4px;border-radius:16px;background:var(--grad);color:#04121a;display:grid;place-items:center;font-size:26px}
-.pin-err{color:var(--red);font-size:13px;min-height:18px}
-/* chatbot */
-#chat{position:fixed;right:20px;bottom:20px;width:min(390px,calc(100vw - 40px));height:min(560px,calc(100vh - 40px));background:var(--panel);border:1px solid #1f6f7a;border-radius:26px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:900}
-#chat.min{height:auto}#chat.min .body,#chat.min .chips,#chat.min .input{display:none}
-.head{background:var(--grad);padding:16px 18px;display:flex;align-items:center;gap:12px;color:#04121a}
-.ico{width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.18);display:grid;place-items:center;font-size:20px}
-.head b{display:block;font-size:15px}.head small{font-size:12px;opacity:.85}
-.head button{margin-left:auto;background:none;border:0;color:#04121a;font-size:22px;cursor:pointer}
-.body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#0b1120}
-.msg{max-width:88%;padding:11px 15px;border-radius:18px;font-size:14px;line-height:1.5;white-space:pre-wrap}
-.msg.bot{background:#161e33;border:1px solid var(--line);align-self:flex-start}
-.msg.me{background:var(--grad);color:#04121a;font-weight:500;align-self:flex-end}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
-.chip{font:inherit;font-size:12px;color:var(--blue);background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);border-radius:999px;padding:6px 11px;cursor:pointer}
-.chip.g{color:var(--green);background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.35)}
-.input{display:flex;gap:10px;padding:12px 14px 14px;border-top:1px solid var(--line)}
-.input input{flex:1;border-radius:16px}
-.send{width:46px;border:0;border-radius:14px;background:var(--grad);cursor:pointer;font-size:18px;color:#04121a}
-@media(max-width:640px){.stats{grid-template-columns:1fr}.card{padding:20px}h2{font-size:24px}}
-</style>
-</head>
-<body>
-<!-- PIN Gate -->
-<div id="pinGate">
-  <div class="pin-card">
-    <div class="pin-ico">🔐</div>
-    <h2 id="pinTitle" style="margin:0;font-size:24px;">Bio Vault Access</h2>
-    <p class="sub" id="pinSub">Enter your PIN to access the dashboard.</p>
-    <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Enter PIN (min 4 digits)" autocomplete="off" style="text-align:center;letter-spacing:4px;font-size:16px;">
-    <input id="pinConfirm" class="hidden" type="password" inputmode="numeric" maxlength="12" placeholder="Confirm PIN" autocomplete="off" style="text-align:center;letter-spacing:4px;font-size:16px;">
-    <button class="btn" id="pinSubmitBtn" onclick="submitPin()">Unlock</button>
-    <div class="pin-err" id="pinErr"></div>
-  </div>
-</div>
-
-<div class="wrap hidden" id="appWrap">
-
-  <!-- Top Bar -->
-  <section class="card topbar">
-    <div class="status-row">
-      <strong style="font-size:16px;color:var(--text);">Bio Vault</strong>
-      <span class="status-pill" id="mqttStatus">⏳ Connecting MQTT…</span>
-      <span class="status-pill" id="dbStatus">Supabase: Checking…</span>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn ghost" id="toggleRecordsBtn" onclick="toggleRecordsSection()">Supabase Records</button>
-      <button class="btn ghost" onclick="changePin()">Change PIN</button>
-      <button class="btn ghost" onclick="lockApp()">🔒 Lock</button>
-    </div>
-  </section>
-
-  <!-- 1. Main ESP32 Controls (Front Screen) -->
-  <section class="card" id="mainSection">
-    <span class="tag">1. ESP32 Fingerprint Terminal</span>
-    <h2>Enroll, Verify &amp; Manage</h2>
-    <p class="sub">Commands trigger your ESP32 sensor immediately over MQTT and sync student records with Supabase.</p>
-
-    <div class="grid3">
-      <!-- Enroll Card -->
-      <div class="subcard">
-        <h3>Enroll Student</h3>
-        <input id="enrolName" placeholder="Full name">
-        <input id="enrolSID" placeholder="Student ID (e.g. 4VV25EE)">
-        <input id="enrolEmail" placeholder="Email">
-        <button class="btn" id="enrolBtn" onclick="sendEnroll()">Enroll</button>
-      </div>
-
-      <!-- Verify Card -->
-      <div class="subcard">
-        <h3>Verify Fingerprint</h3>
-        <p class="sub">Scan a finger on the sensor to look up the student in Supabase and show it on the OLED.</p>
-        <button class="btn" id="verifyBtn" onclick="sendVerify()">Start Verify</button>
-        <div id="verifyResult" class="sub" style="margin-top:6px;min-height:44px;"></div>
-      </div>
-
-      <!-- Delete Card -->
-      <div class="subcard">
-        <h3>Delete Slot</h3>
-        <p class="sub">Remove a fingerprint template (0–299) from both the sensor and Supabase.</p>
-        <input id="delSlot" type="number" min="0" max="299" placeholder="Slot # (0–299)">
-        <button class="btn danger" onclick="sendDelete()">Delete</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. Separate Supabase Records Section -->
-  <section class="card hidden" id="recordsSection">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-      <div>
-        <span class="tag">2. Supabase Attendance Storage</span>
-        <h2>Student Fingerprint Register</h2>
-        <p class="sub">Live records synced from Supabase (<span class="mono">student_fingerprints</span>)</p>
-      </div>
-      <div style="display:flex;gap:10px;">
-        <button class="btn ghost" onclick="refreshRecords()">Refresh</button>
-        <button class="btn ghost" onclick="toggleRecordsSection(false)">← Back</button>
-      </div>
-    </div>
-
-    <div class="stats">
-      <div class="stat"><span>Total Enrolled</span><b id="sTotal">0</b></div>
-      <div class="stat p"><span>Verified Today</span><b id="sPresent">0</b></div>
-      <div class="stat b"><span>Available Slots</span><b id="sFree">300</b></div>
-    </div>
-
-    <div class="tablebox">
-      <table>
-        <thead>
-          <tr><th>SLOT</th><th>STUDENT &amp; ID</th><th>EMAIL</th><th>VERIFIED TODAY</th><th>ACTION</th></tr>
-        </thead>
-        <tbody id="rows">
-          <tr><td colspan="5" style="color:var(--muted);">Loading…</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-</div>
-
-<!-- 3. Chatbot -->
-<aside id="chat" class="min hidden" aria-label="Bio Vault AI">
-  <div class="head">
-    <div class="ico">🤖</div>
-    <div><b>Bio Vault AI</b><small id="modeLabel">Supabase lookup + AI</small></div>
-    <button id="minBtn" aria-label="Minimize">–</button>
-  </div>
-  <div class="body" id="log"></div>
-  <div class="chips">
-    <button class="chip" data-q="How many students are enrolled?">How many enrolled?</button>
-    <button class="chip" data-q="List all students">List all students</button>
-    <button class="chip g" data-q="Who was verified today?">Who verified today?</button>
-    <button class="chip" data-q="Check slot 0">Check slot 0</button>
-  </div>
-  <div class="input">
-    <input id="q" placeholder="Ask about any student, ID, slot, or email…" autocomplete="off">
-    <button class="send" id="send" aria-label="Send">➤</button>
-  </div>
-</aside>
-
-<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-<script>
-/* ============ CONFIG ============ */
-const SUPABASE_URL = 'https://xxjkujrihaguooycpevx.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh4amt1anJpaGFndW9veWNwZXZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjE0ODAsImV4cCI6MjExMTMzNzQ4MH0.dgpCWnsAoI4YpxnNp2Hy0kW5MfM6klbRRFOpiAmWU2g';
-const AI = {
-  enabled: true,
-  endpoint: 'https://text.pollinations.ai/openai',
-  model: 'openai',
-  apiKey: ''
-};
-
-let mqttClient;
-let dbRows = [];
-const verifiedToday = new Map(); // slot -> time string
-const $ = id => document.getElementById(id);
-
-function showToast(txt) {
-  const toast = document.createElement('div');
-  toast.className = 'toast';
-  toast.textContent = txt;
-  document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 3000);
-}
-
-/* ============ SUPABASE HELPERS ============ */
-function supabaseHeaders(extra = {}) {
-  return {
-    'apikey': SUPABASE_ANON_KEY,
-    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-    'Content-Type': 'application/json',
-    ...extra
-  };
-}
-
-async function supabaseUpsert(slot, name, sid, email) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/student_fingerprints`, {
-    method: 'POST',
-    headers: supabaseHeaders({ 'Prefer': 'return=minimal,resolution=merge-duplicates' }),
-    body: JSON.stringify({ slot, name, sid, email })
-  });
-  if (!res.ok) throw new Error(`Supabase POST ${res.status}: ${await res.text()}`);
-}
-
-async function supabaseGetBySlot(slot) {
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/student_fingerprints?slot=eq.${encodeURIComponent(slot)}&select=name,sid,email`,
-    { headers: supabaseHeaders() }
-  );
-  if (!res.ok) throw new Error(`Supabase GET ${res.status}`);
-  const rows = await res.json();
-  return rows[0] || null;
-}
-
-async function supabaseDeleteBySlot(slot) {
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/student_fingerprints?slot=eq.${encodeURIComponent(slot)}`,
-    { method: 'DELETE', headers: supabaseHeaders() }
-  );
-  if (!res.ok) throw new Error(`Supabase DELETE ${res.status}`);
-}
-
-async function refreshRecords() {
-  try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/student_fingerprints?select=slot,name,sid,email,created_at&order=slot.asc`,
-      { headers: supabaseHeaders() }
-    );
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    dbRows = await res.json();
-    $('dbStatus').textContent = `Supabase: Connected ✅ (${dbRows.length} rows)`;
-    renderTable();
-  } catch (err) {
-    $('dbStatus').textContent = `Supabase: Error ❌ (${err.message})`;
-    $('rows').innerHTML = `<tr><td colspan="5" style="color:var(--red);">Failed to load: ${err.message}</td></tr>`;
-  }
-}
-
-function renderTable() {
-  const tbody = $('rows');
-  $('sTotal').textContent = dbRows.length;
-  $('sPresent').textContent = verifiedToday.size;
-  $('sFree').textContent = Math.max(0, 300 - dbRows.length);
-
-  if (!dbRows.length) {
-    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No student records in Supabase yet.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = '';
-  dbRows.forEach(r => {
-    const vTime = verifiedToday.get(r.slot);
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td><span class="mono">Slot ${r.slot}</span></td>
-      <td><strong></strong><small></small></td>
-      <td></td>
-      <td><span class="pill ${vTime ? 'P' : 'A'}">${vTime ? '● ' + vTime : 'Not yet'}</span></td>
-      <td><button class="btn ghost" style="color:var(--red);">Delete</button></td>`;
-    const tds = tr.querySelectorAll('td');
-    tds[1].querySelector('strong').textContent = r.name || '—';
-    tds[1].querySelector('small').textContent = r.sid || '—';
-    tds[2].textContent = r.email || '—';
-    tds[4].querySelector('button').onclick = () => {
-      $('delSlot').value = r.slot;
-      sendDelete();
-    };
-    tbody.appendChild(tr);
-  });
-}
-
-function toggleRecordsSection(forceOpen) {
-  const mainSec = $('mainSection');
-  const recSec = $('recordsSection');
-  const btn = $('toggleRecordsBtn');
-  const showRecords = typeof forceOpen === 'boolean'
-    ? forceOpen
-    : recSec.classList.contains('hidden');
-
-  recSec.classList.toggle('hidden', !showRecords);
-  mainSec.classList.toggle('hidden', showRecords);
-  btn.textContent = showRecords ? '← Back to Controls' : 'Supabase Records';
-  if (showRecords) refreshRecords();
-}
-
-/* ============ MQTT ============ */
-function initMqtt() {
-  const clientId = 'web_' + Math.random().toString(16).substr(2, 8);
-  const brokerUrl = location.protocol === 'https:'
-    ? 'wss://broker.hivemq.com:8884/mqtt'
-    : 'ws://broker.hivemq.com:8000/mqtt';
-
-  mqttClient = mqtt.connect(brokerUrl, {
-    clientId,
-    reconnectPeriod: 3000,
-    connectTimeout: 20000
-  });
-
-  mqttClient.on('connect', () => {
-    $('mqttStatus').textContent = 'MQTT: Connected ✅';
-    mqttClient.subscribe('biometric/fingerprint/enrolled');
-    mqttClient.subscribe('biometric/fingerprint/verified');
-    mqttClient.subscribe('biometric/fingerprint/deleted');
-  });
-  mqttClient.on('reconnect', () => { $('mqttStatus').textContent = '⏳ Reconnecting MQTT…'; });
-  mqttClient.on('offline', () => { $('mqttStatus').textContent = 'MQTT: Offline ⚠️'; });
-  mqttClient.on('error', err => {
-    console.error('❌ MQTT error', err);
-    $('mqttStatus').textContent = 'MQTT: Error ❌';
-  });
-
-  mqttClient.on('message', async (topic, payload) => {
-    let msg;
-    try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
-
-    if (topic.endsWith('enrolled')) {
-      if (!msg.success) { showToast('❌ Enroll failed'); return; }
-      try {
-        await supabaseUpsert(msg.slot, msg.name, msg.sid, msg.email || '');
-        showToast(`✅ Enrolled ${msg.name} (slot ${msg.slot})`);
-        await refreshRecords();
-      } catch (err) {
-        console.error(err);
-        showToast(`⚠️ Sensor OK (slot ${msg.slot}), Supabase err`);
-      }
-      return;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bio Vault – Biometric Verification &amp; OLED Control</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060913;
+      --panel: #0d1323;
+      --panel2: #090e1a;
+      --line: #1b2640;
+      --text: #eef2fb;
+      --muted: #8a97b4;
+      --green: #34d399;
+      --red: #f87171;
+      --blue: #38bdf8;
+      --amber: #fbbf24;
+      --grad: linear-gradient(135deg, #0ea5e9, #10b981);
+      color-scheme: dark;
     }
 
-    if (topic.endsWith('verified')) {
-      if (!msg.success) {
-        $('verifyResult').innerHTML = '<strong>❌ No match</strong>';
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #0e1c36 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+      padding-bottom: 170px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Top Status Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--grad);
+      color: #04121a;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    h2 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 10px 0 4px;
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    /* Hardware Control Grid */
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .subcard {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input,
+    select {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font: inherit;
+      font-size: 13.5px;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    button:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .btn {
+      background: var(--grad);
+      color: #04121a;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: filter 0.15s, transform 0.1s;
+    }
+
+    .btn:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--blue);
+      border: 1px solid var(--line);
+      padding: 8px 13px;
+      font-size: 12.5px;
+      width: auto;
+    }
+
+    .btn.ghost:hover {
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .btn.danger {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .verify-box {
+      background: var(--panel);
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 9px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    .toast {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      background: var(--panel);
+      border: 1px solid var(--green);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      z-index: 999;
+    }
+
+    /* =============================================
+           LARGE 4K 3D ROBOT AVATAR + CHAT PANEL
+           ============================================= */
+    #robotAvatar {
+      position: fixed;
+      bottom: 20px;
+      right: 24px;
+      z-index: 950;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      will-change: transform;
+      filter: drop-shadow(0 16px 32px rgba(56, 232, 248, 0.36));
+      transition: filter 0.25s ease;
+    }
+
+    #robotAvatar:hover {
+      filter: drop-shadow(0 20px 42px rgba(56, 232, 248, 0.65));
+    }
+
+    #robotAvatar:active {
+      cursor: grabbing;
+    }
+
+    #robotBubble {
+      background: var(--panel);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 15px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--blue);
+      white-space: nowrap;
+      margin-bottom: 2px;
+      position: relative;
+      animation: bubblePop 2.5s ease-in-out infinite;
+    }
+
+    #robotBubble::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-top-color: rgba(56, 189, 248, 0.55);
+    }
+
+    @keyframes bubblePop {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    #robotBody {
+      width: 168px;
+      height: 168px;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    #robotCanvas {
+      width: 168px;
+      height: 168px;
+      display: block;
+      pointer-events: none;
+    }
+
+    #robotBadge {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 2px solid var(--bg);
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      display: none;
+      place-items: center;
+    }
+
+    /* --- chat panel --- */
+    #chatPanel {
+      position: fixed;
+      bottom: 228px;
+      right: 28px;
+      width: min(370px, calc(100vw - 32px));
+      height: min(510px, calc(100vh - 248px));
+      background: var(--panel);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(56, 189, 248, 0.1);
+      z-index: 940;
+      transform-origin: bottom right;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+    }
+
+    #chatPanel.closed {
+      transform: scale(0.88) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .chat-head {
+      background: var(--grad);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #04121a;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .chat-head:active {
+      cursor: grabbing;
+    }
+
+    .chat-head-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.18);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .chat-head b {
+      display: block;
+      font-size: 14px;
+    }
+
+    .chat-head small {
+      font-size: 11px;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    .chat-head-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chat-head-actions button {
+      background: rgba(0, 0, 0, 0.13);
+      border: 0;
+      border-radius: 8px;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      color: #04121a;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-head-actions button:hover {
+      background: rgba(0, 0, 0, 0.24);
+    }
+
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #090e1a;
+    }
+
+    .msg {
+      max-width: 88%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+    }
+
+    .msg.bot {
+      background: #141c31;
+      border: 1px solid var(--line);
+      align-self: flex-start;
+    }
+
+    .msg.me {
+      background: var(--grad);
+      color: #04121a;
+      font-weight: 600;
+      align-self: flex-end;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 9px 12px;
+      border-top: 1px solid var(--line);
+      background: var(--panel);
+      flex-shrink: 0;
+    }
+
+    .chip {
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 999px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .chip.g {
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.1);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--line);
+      background: var(--panel);
+      flex-shrink: 0;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      border-radius: 12px;
+      padding: 9px 12px;
+    }
+
+    .chat-send {
+      width: 42px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--grad);
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+      color: #04121a;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="wrap">
+    <!-- Top Status Header -->
+    <section class="card topbar">
+      <div class="brand">
+        <div class="brand-badge">BV</div>
+        <div>
+          <strong style="font-size: 16px; display: block;">Bio Vault</strong>
+          <span style="font-size: 12px; color: var(--muted);">ESP32 R307 + OLED + Supabase Verification</span>
+        </div>
+      </div>
+      <div class="status-row">
+        <span class="status-pill" id="mqttStatus">⏳ Connecting MQTT…</span>
+        <span class="status-pill" id="dbStatus">Supabase: Checking…</span>
+        <button class="btn ghost" onclick="refreshRecords()">↻ Sync DB</button>
+      </div>
+    </section>
+
+    <!-- 1. ESP32 Hardware Controls -->
+    <section class="card">
+      <span class="tag">1. ESP32 Fingerprint &amp; OLED Terminal</span>
+      <h2>Enroll, Verify &amp; Manage Slots</h2>
+      <p class="sub">Register student details to R307 flash + Supabase, or scan a fingerprint to display the
+        mapped student on the OLED and mark <strong>Yes</strong>.</p>
+
+      <div class="grid3">
+        <!-- Enroll Card -->
+        <div class="subcard">
+          <h3>Enroll Student</h3>
+          <input id="enrolName" placeholder="Full Name (e.g. Yashwanth G)">
+          <input id="enrolSID" placeholder="Student ID (e.g. 4VV25EE)">
+          <input id="enrolEmail" placeholder="Email Address">
+          <button class="btn" id="enrolBtn" onclick="sendEnroll()">Enroll &amp; Scan Finger</button>
+        </div>
+
+        <!-- Verify Card -->
+        <div class="subcard">
+          <h3>Verify Fingerprint</h3>
+          <p class="sub">Triggers R307 verification, displays the student's Name &amp; ID on the ESP32 OLED,
+            and flips status to <strong>Yes</strong>.</p>
+          <button class="btn" id="verifyBtn" onclick="sendVerify()">Start Verification</button>
+          <div id="verifyResult" class="verify-box">Ready to scan fingerprint…</div>
+        </div>
+
+        <!-- Delete Card -->
+        <div class="subcard">
+          <h3>Delete Slot</h3>
+          <p class="sub">Removes the fingerprint template (0–299) from both the R307 sensor and Supabase.</p>
+          <input id="delSlot" type="number" min="0" max="299" placeholder="Slot # (0–299)">
+          <button class="btn danger" onclick="sendDelete()">Delete Slot</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Student Records button – opens separate dashboard -->
+    <section class="card"
+      style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:22px 28px;">
+      <div>
+        <span class="tag">2. Live Verification Sheet</span>
+        <h2 style="margin:8px 0 4px;">Student Records &amp; CSV Report</h2>
+        <p class="sub">Synced with Supabase (<span class="mono">student_fingerprints</span>). Verified scans
+          automatically trigger <strong>Yes</strong>.</p>
+      </div>
+      <a href="records.html" target="_blank" style="text-decoration:none;">
+        <button class="btn"
+          style="width:auto;padding:13px 26px;font-size:14px;display:flex;align-items:center;gap:10px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+          Student Records &amp; CSV Report
+        </button>
+      </a>
+    </section>
+  </div>
+
+  <!-- Large 4K 3D Smiling & Waving Robot Avatar (draggable, tap to open chat) -->
+  <div id="robotAvatar" title="Click to chat with Bio Vault AI">
+    <div id="robotBubble">Hi! Ask me anything!</div>
+    <div id="robotBody">
+      <canvas id="robotCanvas" width="672" height="672"></canvas>
+      <div id="robotBadge"></div>
+    </div>
+  </div>
+
+  <!-- Chat Panel (opens/closes on avatar tap) -->
+  <div id="chatPanel" class="closed">
+    <div class="chat-head" id="chatPanelHead">
+      <div class="chat-head-ico">
+        <svg width="24" height="24" viewBox="12 10 76 50" fill="none">
+          <rect x="15" y="27" width="8" height="17" rx="4" fill="#cfd9e8" stroke="#151d2e" stroke-width="3" />
+          <rect x="77" y="27" width="8" height="17" rx="4" fill="#cfd9e8" stroke="#151d2e" stroke-width="3" />
+          <rect x="20" y="14" width="60" height="42" rx="16" fill="#eef2f8" stroke="#151d2e" stroke-width="3" />
+          <rect x="26" y="20" width="48" height="30" rx="10" fill="#133547" />
+          <path d="M 33 34 C 33 27.5, 43 27.5, 43 34 Z" fill="#4bf3ff" />
+          <path d="M 57 34 C 57 27.5, 67 27.5, 67 34 Z" fill="#4bf3ff" />
+          <path d="M 45.5 39.5 L 54.5 39.5 C 54.5 44.5, 45.5 44.5, 45.5 39.5 Z" fill="#4bf3ff" />
+        </svg>
+      </div>
+      <div>
+        <b>Bio Vault AI</b>
+        <small id="aiSubtitle">Live DB • OpenRouter</small>
+      </div>
+      <div class="chat-head-actions">
+        <button id="keyBtn" title="Set OpenRouter API Key">🔑</button>
+        <button id="minBtn" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="chat-body" id="log"></div>
+    <div class="chips">
+      <button class="chip" data-q="How many students are enrolled?">Summary</button>
+      <button class="chip g" data-q="Who is verified Yes?">Verified (Yes)</button>
+      <button class="chip" data-q="Who is still pending No?">Pending (No)</button>
+      <button class="chip" data-q="Check slot 0">Slot 0</button>
+    </div>
+    <div class="chat-input-row">
+      <input id="q" placeholder="Ask about students, slots, or ESP32…" autocomplete="off">
+      <button class="chat-send" id="send">➤</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    /* ============ CONFIG ============ */
+    const SUPABASE_URL = 'https://xxjkujrihaguooycpevx.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh4amt1anJpaGFndW9veWNwZXZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjE0ODAsImV4cCI6MjExMTMzNzQ4MH0.dgpCWnsAoI4YpxnNp2Hy0kW5MfM6klbRRFOpiAmWU2g';
+
+    // Paste your OpenRouter API key below (sk-or-v1-...) or click the 🔑 icon in the chat header
+    const OPENROUTER_API_KEY = '';
+    const OPENROUTER_MODEL = 'openrouter/free';
+
+    let mqttClient;
+    let dbRows = [];
+    const verifiedMap = new Map(); // slot (Number) -> verified timestamp string
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('biovault_sync') : null;
+    const $ = id => document.getElementById(id);
+
+    function loadVerifiedStorage() {
+      try {
+        const raw = localStorage.getItem('biovault_verified');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        Object.entries(parsed).forEach(([slot, ts]) => {
+          verifiedMap.set(Number(slot), ts);
+        });
+      } catch (e) {
+        console.warn('Could not read biovault_verified from localStorage', e);
+      }
+    }
+
+    function saveVerifiedStorage() {
+      try {
+        const obj = Object.fromEntries(verifiedMap);
+        localStorage.setItem('biovault_verified', JSON.stringify(obj));
+        if (syncChannel) {
+          syncChannel.postMessage({ type: 'verified_update', data: obj });
+        }
+      } catch (e) {
+        console.warn('Could not save biovault_verified to localStorage', e);
+      }
+    }
+
+    function syncVerifiedFromRows(rows) {
+      let changed = false;
+      rows.forEach(row => {
+        const slotNum = Number(row.slot);
+        const isVerified =
+          row.verified === true ||
+          String(row.verified || '').toLowerCase() === 'yes' ||
+          row.is_verified === true ||
+          String(row.status || '').toLowerCase() === 'yes' ||
+          String(row.status || '').toLowerCase() === 'verified' ||
+          Boolean(row.verified_at);
+
+        if (isVerified && !verifiedMap.has(slotNum)) {
+          const label = row.verified_at
+            ? new Date(row.verified_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }).toUpperCase()
+            : 'YES';
+          verifiedMap.set(slotNum, label);
+          changed = true;
+        }
+      });
+      if (changed) saveVerifiedStorage();
+    }
+
+    function showToast(txt) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = txt;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3200);
+    }
+
+    /* ============ OPENROUTER KEY MANAGEMENT ============ */
+    function getOpenRouterKey() {
+      return OPENROUTER_API_KEY.trim() || localStorage.getItem('biovault_openrouter_key') || '';
+    }
+
+    function updateKeyBadge() {
+      const hasKey = Boolean(getOpenRouterKey());
+      $('aiSubtitle').textContent = hasKey
+        ? 'OpenRouter Connected • Live DB'
+        : 'Click 🔑 to add OpenRouter Key';
+    }
+
+    function promptOpenRouterKey() {
+      const current = localStorage.getItem('biovault_openrouter_key') || '';
+      const entered = prompt('Paste your OpenRouter API Key (sk-or-v1-... from openrouter.ai/keys):', current);
+      if (entered === null) return;
+      const trimmed = entered.trim();
+      if (trimmed) {
+        localStorage.setItem('biovault_openrouter_key', trimmed);
+        showToast('🔑 OpenRouter API key saved');
+      } else {
+        localStorage.removeItem('biovault_openrouter_key');
+        showToast('🔑 Saved OpenRouter API key cleared');
+      }
+      updateKeyBadge();
+    }
+
+    /* ============ SUPABASE CORE FUNCTIONS ============ */
+    function supabaseHeaders(extra = {}) {
+      return {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+        ...extra
+      };
+    }
+
+    async function supabaseUpsert(slot, name, sid, email) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/student_fingerprints`, {
+        method: 'POST',
+        headers: supabaseHeaders({ 'Prefer': 'return=minimal,resolution=merge-duplicates' }),
+        body: JSON.stringify({ slot, name, sid, email })
+      });
+      if (!res.ok) throw new Error(`Supabase POST ${res.status}: ${await res.text()}`);
+    }
+
+    async function supabaseMarkVerified(slot) {
+      const url = `${SUPABASE_URL}/rest/v1/student_fingerprints?slot=eq.${encodeURIComponent(slot)}`;
+      const sample = dbRows[0] || {};
+      const candidates = [];
+
+      // Match exact columns present on student_fingerprints
+      const detected = {};
+      if ('verified' in sample) {
+        detected.verified = typeof sample.verified === 'string' ? 'Yes' : true;
+      }
+      if ('is_verified' in sample) {
+        detected.is_verified = true;
+      }
+      if ('status' in sample) {
+        detected.status = 'Yes';
+      }
+      if ('verified_at' in sample) {
+        detected.verified_at = new Date().toISOString();
+      }
+
+      if (Object.keys(detected).length > 0) {
+        candidates.push(detected);
+      } else {
+        // Fallback probes if table has no rows loaded yet
+        candidates.push(
+          { verified: true, verified_at: new Date().toISOString() },
+          { verified: true },
+          { status: 'Yes' }
+        );
+      }
+
+      for (const payload of candidates) {
+        const res = await fetch(url, {
+          method: 'PATCH',
+          headers: supabaseHeaders({ 'Prefer': 'return=representation' }),
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const updated = await res.json();
+          if (!updated.length) {
+            console.warn(`Supabase PATCH matched 0 rows for Slot ${slot} (check RLS UPDATE policy).`);
+          }
+          return true;
+        }
+      }
+
+      console.warn(
+        'Supabase could not persist verification column. Run in Supabase SQL Editor:\n' +
+        'ALTER TABLE student_fingerprints ADD COLUMN IF NOT EXISTS verified boolean DEFAULT false, ADD COLUMN IF NOT EXISTS verified_at timestamptz;'
+      );
+      return false;
+    }
+
+    async function supabaseGetBySlot(slot) {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/student_fingerprints?slot=eq.${encodeURIComponent(slot)}&select=name,sid,email`,
+        { headers: supabaseHeaders() }
+      );
+      if (!res.ok) throw new Error(`Supabase GET ${res.status}`);
+      const rows = await res.json();
+      return rows[0] || null;
+    }
+
+    async function supabaseDeleteBySlot(slot) {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/student_fingerprints?slot=eq.${encodeURIComponent(slot)}`,
+        { method: 'DELETE', headers: supabaseHeaders() }
+      );
+      if (!res.ok) throw new Error(`Supabase DELETE ${res.status}`);
+    }
+
+    async function refreshRecords() {
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/student_fingerprints?select=*&order=slot.asc`,
+          { headers: supabaseHeaders() }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        dbRows = await res.json();
+        syncVerifiedFromRows(dbRows);
+        $('dbStatus').textContent = `Supabase: Connected ✅ (${dbRows.length} rows)`;
+      } catch (err) {
+        $('dbStatus').textContent = `Supabase: Error ❌ (${err.message})`;
+      }
+    }
+
+    /* ============ MQTT & OLED LOOKUP BRIDGE ============ */
+    function initMqtt() {
+      const clientId = 'web_' + Math.random().toString(16).slice(2, 10);
+      const brokerUrl = location.protocol === 'https:'
+        ? 'wss://broker.hivemq.com:8884/mqtt'
+        : 'ws://broker.hivemq.com:8000/mqtt';
+
+      mqttClient = mqtt.connect(brokerUrl, {
+        clientId,
+        reconnectPeriod: 3000,
+        connectTimeout: 20000
+      });
+
+      mqttClient.on('connect', () => {
+        $('mqttStatus').textContent = 'MQTT: Connected ✅';
+        mqttClient.subscribe('biometric/fingerprint/enrolled');
+        mqttClient.subscribe('biometric/fingerprint/verified');
+        mqttClient.subscribe('biometric/fingerprint/deleted');
+      });
+
+      mqttClient.on('reconnect', () => { $('mqttStatus').textContent = '⏳ Reconnecting MQTT…'; });
+      mqttClient.on('offline', () => { $('mqttStatus').textContent = 'MQTT: Offline ⚠️'; });
+      mqttClient.on('error', err => {
+        console.error('❌ MQTT error', err);
+        $('mqttStatus').textContent = 'MQTT: Error ❌';
+      });
+
+      mqttClient.on('message', async (topic, payload) => {
+        let msg;
+        try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
+
+        // 1. Enrollment confirmation from ESP32 -> Save to Supabase
+        if (topic.endsWith('enrolled')) {
+          if (!msg.success) {
+            showToast('❌ Fingerprint enrollment failed');
+            return;
+          }
+          try {
+            const slotNum = Number(msg.slot);
+            await supabaseUpsert(slotNum, msg.name, msg.sid, msg.email || '');
+            verifiedMap.delete(slotNum);
+            saveVerifiedStorage();
+            showToast(`✅ Enrolled ${msg.name} in Slot ${slotNum}`);
+            await refreshRecords();
+          } catch (err) {
+            console.error(err);
+            showToast(`⚠️ Sensor saved Slot ${msg.slot}, Supabase error`);
+          }
+          return;
+        }
+
+        // 2. Verification scan from ESP32 -> Lookup Supabase -> Send Details to OLED -> Mark "Yes" in DB & Sheet
+        if (topic.endsWith('verified')) {
+          if (!msg.success) {
+            $('verifyResult').innerHTML = '<strong style="color: var(--red);">❌ No matching fingerprint found</strong>';
+            return;
+          }
+
+          const rawSlot = msg.slot !== undefined ? msg.slot : (msg.id !== undefined ? msg.id : msg.fingerId);
+          const slotNum = rawSlot !== undefined ? Number(rawSlot) : undefined;
+          let name = msg.name || '';
+          let sid = msg.sid || '';
+
+          if (slotNum !== undefined && (msg.needLookup || !name)) {
+            try {
+              const row = await supabaseGetBySlot(slotNum);
+              if (row) {
+                name = row.name || '';
+                sid = row.sid || '';
+                mqttClient.publish(
+                  'biometric/fingerprint/command',
+                  JSON.stringify({ cmd: 'display', name, sid })
+                );
+              } else {
+                mqttClient.publish(
+                  'biometric/fingerprint/command',
+                  JSON.stringify({ cmd: 'display', name: `Slot ${slotNum}`, sid: 'Not in DB' })
+                );
+              }
+            } catch (err) {
+              console.error(err);
+            }
+          }
+
+          let dbSynced = false;
+          if (slotNum !== undefined) {
+            const timeStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }).toUpperCase();
+            verifiedMap.set(slotNum, timeStr);
+            saveVerifiedStorage();
+
+            try {
+              dbSynced = await supabaseMarkVerified(slotNum);
+              await refreshRecords();
+            } catch (err) {
+              console.error('Failed updating verification in Supabase:', err);
+            }
+          }
+
+          $('verifyResult').innerHTML = `
+                        <span style="color: var(--green); font-weight: 700;">✅ Verified → Marked YES ${dbSynced ? '(Synced to Sheet & OLED)' : '(Sent to OLED)'}</span>
+                        <div style="margin-top: 4px; color: var(--text);">
+                            <strong>${name || 'Unknown'}</strong> ${sid ? `(${sid})` : ''} ${slotNum !== undefined ? `• Slot ${slotNum}` : ''}
+                        </div>
+                    `;
+          return;
+        }
+
+        // 3. Delete confirmation from ESP32 -> Remove from Supabase
+        if (topic.endsWith('deleted')) {
+          if (!msg.success) {
+            showToast('❌ Delete failed on R307 sensor');
+            return;
+          }
+          const slotNum = Number(msg.slot);
+          try {
+            await supabaseDeleteBySlot(slotNum);
+            verifiedMap.delete(slotNum);
+            saveVerifiedStorage();
+            showToast(`🗑️ Deleted Slot ${slotNum} from sensor & Supabase`);
+            await refreshRecords();
+          } catch (err) {
+            console.error(err);
+            showToast(`⚠️ Sensor deleted Slot ${slotNum}, Supabase error`);
+          }
+        }
+      });
+    }
+
+    /* ============ HARDWARE COMMAND BUTTONS ============ */
+    function ensureMqttConnected() {
+      if (!mqttClient || !mqttClient.connected) {
+        showToast('⏳ MQTT connecting… try again in a moment');
+        return false;
+      }
+      return true;
+    }
+
+    function sendEnroll() {
+      if (!ensureMqttConnected()) return;
+      const name = $('enrolName').value.trim();
+      const sid = $('enrolSID').value.trim();
+      const email = $('enrolEmail').value.trim();
+      if (!name || !sid) {
+        alert('Please fill at least Full Name and Student ID');
         return;
       }
-      let name = msg.name || '';
-      let sid = msg.sid || '';
-      if (msg.needLookup && msg.slot !== undefined) {
-        try {
-          const row = await supabaseGetBySlot(msg.slot);
-          if (row) {
-            name = row.name || '';
-            sid = row.sid || '';
-            mqttClient.publish('biometric/fingerprint/command', JSON.stringify({ cmd: 'display', name, sid }));
-          } else {
-            mqttClient.publish('biometric/fingerprint/command', JSON.stringify({ cmd: 'display', name: `Slot ${msg.slot}`, sid: 'Not in DB' }));
+      mqttClient.publish('biometric/fingerprint/command', JSON.stringify({ cmd: 'enroll', name, sid, email }));
+      showToast('⏳ Enroll command sent – place finger on R307 sensor');
+      $('enrolName').value = '';
+      $('enrolSID').value = '';
+      $('enrolEmail').value = '';
+    }
+
+    function sendVerify() {
+      if (!ensureMqttConnected()) return;
+      mqttClient.publish('biometric/fingerprint/command', JSON.stringify({ cmd: 'verify' }));
+      $('verifyResult').innerHTML = '⏳ Waiting for finger on R307 sensor…';
+    }
+
+    function sendDelete() {
+      if (!ensureMqttConnected()) return;
+      const slot = parseInt($('delSlot').value, 10);
+      if (isNaN(slot) || slot < 0 || slot > 299) {
+        alert('Enter a valid slot number (0–299)');
+        return;
+      }
+      mqttClient.publish('biometric/fingerprint/command', JSON.stringify({ cmd: 'delete', slot }));
+      showToast(`⏳ Deleting Slot ${slot}…`);
+    }
+
+    /* ============ 4K ULTRA-SMOOTH 3D ROBOT RENDERER (THREE.JS) ============ */
+    function init3DRobotScene() {
+      const canvas = document.getElementById('robotCanvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      const renderScale = Math.max(window.devicePixelRatio || 1, 4);
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+        stencil: false
+      });
+      renderer.setPixelRatio(renderScale);
+      renderer.setSize(168, 168, false);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      renderer.physicallyCorrectLights = true;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 50);
+      camera.position.set(0, 0.04, 5.85);
+
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      pmremGenerator.compileEquirectangularShader();
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x0b162c);
+
+      const topSoftbox = new THREE.Mesh(
+        new THREE.PlaneGeometry(14, 14),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+      );
+      topSoftbox.position.set(-2, 7, 4);
+      topSoftbox.lookAt(0, 0, 0);
+      envScene.add(topSoftbox);
+
+      const keySoftbox = new THREE.Mesh(
+        new THREE.PlaneGeometry(10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xe6f7ff, side: THREE.DoubleSide })
+      );
+      keySoftbox.position.set(-7, 3, 5);
+      keySoftbox.lookAt(0, 0, 0);
+      envScene.add(keySoftbox);
+
+      const cyanRimCard = new THREE.Mesh(
+        new THREE.PlaneGeometry(10, 10),
+        new THREE.MeshBasicMaterial({ color: 0x38e8f8, side: THREE.DoubleSide })
+      );
+      cyanRimCard.position.set(7, 1, -3);
+      cyanRimCard.lookAt(0, 0, 0);
+      envScene.add(cyanRimCard);
+
+      const envRT = pmremGenerator.fromScene(envScene, 0.035);
+      scene.environment = envRT.texture;
+      pmremGenerator.dispose();
+
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0x1e3a68, 1.35);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+      keyLight.position.set(-3.4, 4.8, 5.2);
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.9);
+      fillLight.position.set(3.2, -1.5, 4.0);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0x38e8f8, 1.8);
+      rimLight.position.set(3.8, 1.8, -2.8);
+      scene.add(rimLight);
+
+      const whiteShellMat = new THREE.MeshPhysicalMaterial({
+        color: 0xf6f9fe,
+        roughness: 0.19,
+        metalness: 0.03,
+        clearcoat: 0.88,
+        clearcoatRoughness: 0.11,
+        reflectivity: 0.9,
+        envMapIntensity: 1.05
+      });
+
+      const trimGrayMat = new THREE.MeshPhysicalMaterial({
+        color: 0xcfd9e8,
+        roughness: 0.28,
+        metalness: 0.14,
+        clearcoat: 0.45,
+        clearcoatRoughness: 0.22,
+        envMapIntensity: 0.95
+      });
+
+      const darkVisorMat = new THREE.MeshPhysicalMaterial({
+        color: 0x0b2533,
+        roughness: 0.08,
+        metalness: 0.15,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.05,
+        reflectivity: 1.0,
+        envMapIntensity: 1.25
+      });
+
+      const cyanGlowMat = new THREE.MeshStandardMaterial({
+        color: 0x67f7ff,
+        emissive: 0x1ee3ff,
+        emissiveIntensity: 0.85,
+        roughness: 0.15,
+        metalness: 0.05
+      });
+
+      function createRoundedRectShape(w, h, r) {
+        const s = new THREE.Shape();
+        const x = -w / 2, y = -h / 2;
+        s.moveTo(x + r, y);
+        s.lineTo(x + w - r, y);
+        s.quadraticCurveTo(x + w, y, x + w, y + r);
+        s.lineTo(x + w, y + h - r);
+        s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        s.lineTo(x + r, y + h);
+        s.quadraticCurveTo(x, y + h, x, y + h - r);
+        s.lineTo(x, y + r);
+        s.quadraticCurveTo(x, y, x + r, y);
+        return s;
+      }
+
+      const root = new THREE.Group();
+      scene.add(root);
+
+      const botGroup = new THREE.Group();
+      root.add(botGroup);
+
+      const shadowTexCanvas = document.createElement('canvas');
+      shadowTexCanvas.width = 256;
+      shadowTexCanvas.height = 256;
+      const sCtx = shadowTexCanvas.getContext('2d');
+      const sGrad = sCtx.createRadialGradient(128, 128, 8, 128, 128, 124);
+      sGrad.addColorStop(0, 'rgba(125, 211, 252, 0.34)');
+      sGrad.addColorStop(0.55, 'rgba(125, 211, 252, 0.12)');
+      sGrad.addColorStop(1, 'rgba(125, 211, 252, 0.0)');
+      sCtx.fillStyle = sGrad;
+      sCtx.fillRect(0, 0, 256, 256);
+
+      const shadowTex = new THREE.CanvasTexture(shadowTexCanvas);
+      const groundShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.55, 0.62),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+      );
+      groundShadow.rotation.x = -Math.PI / 2;
+      groundShadow.position.set(0, -1.48, 0);
+      root.add(groundShadow);
+
+      const torsoSpline = new THREE.SplineCurve([
+        new THREE.Vector2(0.00, -1.16),
+        new THREE.Vector2(0.22, -1.13),
+        new THREE.Vector2(0.44, -0.96),
+        new THREE.Vector2(0.61, -0.64),
+        new THREE.Vector2(0.69, -0.24),
+        new THREE.Vector2(0.67, 0.04),
+        new THREE.Vector2(0.54, 0.22),
+        new THREE.Vector2(0.28, 0.28),
+        new THREE.Vector2(0.00, 0.29)
+      ]);
+      const torsoGeo = new THREE.LatheGeometry(torsoSpline.getPoints(72), 96);
+      const torsoMesh = new THREE.Mesh(torsoGeo, whiteShellMat);
+      torsoMesh.scale.set(1.02, 1.0, 0.88);
+      botGroup.add(torsoMesh);
+
+      const beltPts = [];
+      const beltSteps = 80;
+      for (let i = 0; i <= beltSteps; i++) {
+        const t = i / beltSteps;
+        const angle = -Math.PI * 0.48 + t * Math.PI * 0.96;
+        const inCenterDip = Math.abs(angle) < 0.34;
+        const y = inCenterDip ? -0.44 : -0.35;
+        const rX = (inCenterDip ? 0.676 : 0.696) * 1.02;
+        const rZ = (inCenterDip ? 0.676 : 0.696) * 0.88;
+        beltPts.push(new THREE.Vector3(Math.sin(angle) * rX, y, Math.cos(angle) * rZ));
+      }
+      const beltCurve = new THREE.CatmullRomCurve3(beltPts);
+      const beltGeo = new THREE.TubeGeometry(beltCurve, 96, 0.023, 16, false);
+      const beltMesh = new THREE.Mesh(beltGeo, cyanGlowMat);
+      botGroup.add(beltMesh);
+
+      const neckGeo = new THREE.CylinderGeometry(0.27, 0.31, 0.22, 64);
+      const neckMesh = new THREE.Mesh(neckGeo, trimGrayMat);
+      neckMesh.position.set(0, 0.34, 0);
+      botGroup.add(neckMesh);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 0.88, 0.02);
+      botGroup.add(headGroup);
+
+      const headShape = createRoundedRectShape(1.48, 0.96, 0.34);
+      const headGeo = new THREE.ExtrudeGeometry(headShape, {
+        depth: 0.68,
+        curveSegments: 36,
+        bevelEnabled: true,
+        bevelThickness: 0.22,
+        bevelSize: 0.20,
+        bevelSegments: 24
+      });
+      headGeo.center();
+      const headMesh = new THREE.Mesh(headGeo, whiteShellMat);
+      headGroup.add(headMesh);
+
+      const capGeo = new THREE.SphereGeometry(0.36, 64, 32, 0, Math.PI * 2, 0, Math.PI * 0.45);
+      const capMesh = new THREE.Mesh(capGeo, trimGrayMat);
+      capMesh.scale.set(1.25, 0.45, 0.85);
+      capMesh.position.set(0, 0.56, -0.02);
+      headGroup.add(capMesh);
+
+      const earGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.22, 64);
+      earGeo.rotateZ(Math.PI / 2);
+
+      const leftEar = new THREE.Mesh(earGeo, trimGrayMat);
+      leftEar.scale.set(1, 1.35, 1.1);
+      leftEar.position.set(-0.96, 0.0, 0);
+      headGroup.add(leftEar);
+
+      const rightEar = new THREE.Mesh(earGeo, trimGrayMat);
+      rightEar.scale.set(1, 1.35, 1.1);
+      rightEar.position.set(0.96, 0.0, 0);
+      headGroup.add(rightEar);
+
+      const visorShape = createRoundedRectShape(1.24, 0.72, 0.22);
+      const visorGeo = new THREE.ExtrudeGeometry(visorShape, {
+        depth: 0.08,
+        curveSegments: 28,
+        bevelEnabled: true,
+        bevelThickness: 0.04,
+        bevelSize: 0.04,
+        bevelSegments: 12
+      });
+      visorGeo.center();
+      const visorMesh = new THREE.Mesh(visorGeo, darkVisorMat);
+      visorMesh.position.set(0, 0, 0.52);
+      headGroup.add(visorMesh);
+
+      const faceGroup = new THREE.Group();
+      faceGroup.position.set(0, 0, 0.585);
+      headGroup.add(faceGroup);
+
+      function createHappyEyeMesh() {
+        const eyeShape = new THREE.Shape();
+        eyeShape.absarc(0, -0.03, 0.145, 0.12, Math.PI - 0.12, false);
+        eyeShape.quadraticCurveTo(0, 0.04, 0.142, -0.015);
+        const geo = new THREE.ExtrudeGeometry(eyeShape, {
+          depth: 0.025,
+          curveSegments: 32,
+          bevelEnabled: true,
+          bevelThickness: 0.01,
+          bevelSize: 0.01,
+          bevelSegments: 8
+        });
+        geo.center();
+        return new THREE.Mesh(geo, cyanGlowMat);
+      }
+
+      const leftEye = createHappyEyeMesh();
+      leftEye.position.set(-0.31, 0.08, 0);
+      faceGroup.add(leftEye);
+
+      const rightEye = createHappyEyeMesh();
+      rightEye.position.set(0.31, 0.08, 0);
+      faceGroup.add(rightEye);
+
+      const mouthShape = new THREE.Shape();
+      mouthShape.moveTo(-0.12, 0.02);
+      mouthShape.lineTo(0.12, 0.02);
+      mouthShape.absarc(0, 0.02, 0.12, 0, Math.PI, true);
+      const mouthGeo = new THREE.ExtrudeGeometry(mouthShape, {
+        depth: 0.025,
+        curveSegments: 32,
+        bevelEnabled: true,
+        bevelThickness: 0.01,
+        bevelSize: 0.01,
+        bevelSegments: 8
+      });
+      mouthGeo.center();
+      const mouthMesh = new THREE.Mesh(mouthGeo, cyanGlowMat);
+      mouthMesh.position.set(0, -0.15, 0);
+      faceGroup.add(mouthMesh);
+
+      function create3DArm() {
+        const armGroup = new THREE.Group();
+        const armSpline = new THREE.SplineCurve([
+          new THREE.Vector2(0.00, -0.66),
+          new THREE.Vector2(0.11, -0.62),
+          new THREE.Vector2(0.148, -0.46),
+          new THREE.Vector2(0.156, -0.18),
+          new THREE.Vector2(0.14, 0.02),
+          new THREE.Vector2(0.08, 0.10),
+          new THREE.Vector2(0.00, 0.11)
+        ]);
+        const geo = new THREE.LatheGeometry(armSpline.getPoints(56), 64);
+        const mesh = new THREE.Mesh(geo, whiteShellMat);
+        mesh.scale.set(1.0, 1.0, 0.86);
+        armGroup.add(mesh);
+        return armGroup;
+      }
+
+      const leftArmPivot = new THREE.Group();
+      leftArmPivot.position.set(-0.74, 0.10, 0.02);
+      const leftArm = create3DArm();
+      leftArmPivot.add(leftArm);
+      botGroup.add(leftArmPivot);
+
+      const rightArmPivot = new THREE.Group();
+      rightArmPivot.position.set(0.74, 0.10, 0.02);
+      const rightArm = create3DArm();
+      rightArmPivot.add(rightArm);
+      botGroup.add(rightArmPivot);
+
+      let targetLookX = 0, targetLookY = 0;
+      window.addEventListener('pointermove', e => {
+        const rect = canvas.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 380));
+        const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 380));
+        targetLookX = dx * 0.28;
+        targetLookY = dy * 0.18;
+      }, { passive: true });
+
+      function smootherstep(edge0, edge1, x) {
+        const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+        return t * t * t * (t * (t * 6 - 15) + 10);
+      }
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        if (document.hidden) {
+          clock.getDelta();
+          return;
+        }
+
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.elapsedTime;
+
+        const hoverY = Math.sin(elapsed * 2.2) * 0.068;
+        botGroup.position.y = hoverY;
+        const shadowScale = 1.0 - hoverY * 1.25;
+        groundShadow.scale.set(shadowScale, shadowScale, 1);
+        groundShadow.material.opacity = 0.95 - hoverY * 2.2;
+
+        const cycle = elapsed % 8.0;
+        let waveEnvelope = 0;
+        let waveFlutter = 0;
+
+        if (cycle >= 6.2 && cycle <= 7.6) {
+          const liftUp = smootherstep(6.2, 6.52, cycle);
+          const putDown = 1.0 - smootherstep(7.28, 7.6, cycle);
+          waveEnvelope = liftUp * putDown;
+
+          if (cycle > 6.45 && cycle < 7.35) {
+            const wavePhase = (cycle - 6.45) / 0.90;
+            waveFlutter = Math.sin(wavePhase * Math.PI * 4) * 0.28 * waveEnvelope;
           }
-        } catch (err) { console.error(err); }
+        }
+
+        const restRightZ = -0.22 + Math.sin(elapsed * 2.2) * 0.025;
+        rightArmPivot.rotation.z = restRightZ + waveEnvelope * 2.54 + waveFlutter;
+        rightArmPivot.rotation.x = -0.22 * waveEnvelope;
+
+        leftArmPivot.rotation.z = 0.22 - Math.sin(elapsed * 2.2) * 0.025 + waveEnvelope * 0.14;
+
+        const smilePulse = 1.0 + Math.sin(elapsed * 2.6) * 0.04 + waveEnvelope * 0.08;
+        faceGroup.scale.set(1.0 + waveEnvelope * 0.05, smilePulse, 1.0);
+        mouthMesh.scale.set(1.0 + waveEnvelope * 0.14, 1.0 + waveEnvelope * 0.18, 1.0);
+
+        const damp = 1 - Math.exp(-9.5 * dt);
+        headGroup.rotation.y += (targetLookX - headGroup.rotation.y) * damp;
+        headGroup.rotation.x += (targetLookY - headGroup.rotation.x) * damp;
+        headGroup.rotation.z = -0.09 * waveEnvelope + Math.sin(elapsed * 1.5) * 0.022;
+
+        renderer.render(scene, camera);
       }
-      if (msg.slot !== undefined) {
-        const t = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }).toUpperCase();
-        verifiedToday.set(msg.slot, t);
-        renderTable();
-      }
-      const nameHtml = name ? `Name: <strong>${name}</strong><br>` : '';
-      const sidHtml = sid ? `ID: ${sid}<br>` : '';
-      const slotHtml = msg.slot !== undefined ? `Slot: ${msg.slot}` : '';
-      $('verifyResult').innerHTML = `<span style="color:var(--green);font-weight:700;">✅ Verified</span><br>${nameHtml}${sidHtml}${slotHtml}`;
-      return;
+      animate();
     }
 
-    if (topic.endsWith('deleted')) {
-      if (!msg.success) { showToast('❌ Delete failed on sensor'); return; }
-      try {
-        await supabaseDeleteBySlot(msg.slot);
-        verifiedToday.delete(msg.slot);
-        showToast(`🗑️ Deleted slot ${msg.slot}`);
-        await refreshRecords();
-      } catch (err) {
-        console.error(err);
-        showToast(`⚠️ Sensor deleted slot ${msg.slot}, Supabase err`);
+    /* ============ ROBOT AVATAR + CHAT PANEL DRAG & TOGGLE ============ */
+    function makeDraggable(el, handle) {
+      let startX, startY, origLeft, origTop;
+      handle.addEventListener('pointerdown', e => {
+        if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT') return;
+        e.preventDefault();
+        handle.setPointerCapture(e.pointerId);
+        const rect = el.getBoundingClientRect();
+        startX = e.clientX; startY = e.clientY;
+        origLeft = rect.left; origTop = rect.top;
+        el.style.right = 'auto'; el.style.bottom = 'auto';
+        el.style.left = origLeft + 'px'; el.style.top = origTop + 'px';
+        el.style.transition = 'none';
+        handle.addEventListener('pointermove', onMove);
+        handle.addEventListener('pointerup', onUp, { once: true });
+      });
+      function onMove(e) {
+        el.style.left = (origLeft + e.clientX - startX) + 'px';
+        el.style.top = (origTop + e.clientY - startY) + 'px';
+      }
+      function onUp() {
+        el.style.transition = '';
+        handle.removeEventListener('pointermove', onMove);
       }
     }
-  });
-}
 
-/* ============ BUTTON ACTIONS ============ */
-function ensureMqttConnected() {
-  if (!mqttClient || !mqttClient.connected) {
-    showToast('⏳ MQTT connecting… try again in a moment');
-    return false;
-  }
-  return true;
-}
+    function initRobot() {
+      init3DRobotScene();
 
-function sendEnroll() {
-  if (!ensureMqttConnected()) return;
-  const name = $('enrolName').value.trim();
-  const sid = $('enrolSID').value.trim();
-  const email = $('enrolEmail').value.trim();
-  if (!name || !sid || !email) { alert('Please fill name, ID and email'); return; }
+      const avatar = document.getElementById('robotAvatar');
+      const panel = document.getElementById('chatPanel');
+      const panelHead = document.getElementById('chatPanelHead');
+      const bubble = document.getElementById('robotBubble');
 
-  mqttClient.publish('biometric/fingerprint/command', JSON.stringify({ cmd: 'enroll', name, sid, email }));
-  showToast('⏳ Enroll sent – place finger on sensor');
-  $('enrolName').value = '';
-  $('enrolSID').value = '';
-  $('enrolEmail').value = '';
-}
+      let dragMoved = false;
+      avatar.addEventListener('pointerdown', () => { dragMoved = false; });
+      avatar.addEventListener('pointermove', () => { dragMoved = true; });
+      avatar.addEventListener('pointerup', () => {
+        if (!dragMoved) {
+          panel.classList.toggle('closed');
+          if (!panel.classList.contains('closed')) {
+            bubble.textContent = 'Chat open!';
+          } else {
+            bubble.textContent = 'Hi! Ask me anything!';
+          }
+        }
+      });
 
-function sendVerify() {
-  if (!ensureMqttConnected()) return;
-  mqttClient.publish('biometric/fingerprint/command', JSON.stringify({ cmd: 'verify' }));
-  $('verifyResult').innerHTML = '⏳ Waiting for finger…';
-}
+      document.getElementById('minBtn').onclick = () => {
+        panel.classList.add('closed');
+        bubble.textContent = 'Hi! Ask me anything!';
+      };
 
-function sendDelete() {
-  if (!ensureMqttConnected()) return;
-  const slot = parseInt($('delSlot').value, 10);
-  if (isNaN(slot) || slot < 0 || slot > 299) { alert('Invalid slot number (0–299)'); return; }
-  mqttClient.publish('biometric/fingerprint/command', JSON.stringify({ cmd: 'delete', slot }));
-  showToast(`⏳ Deleting slot ${slot}…`);
-}
+      document.getElementById('keyBtn').onclick = e => {
+        e.stopPropagation();
+        promptOpenRouterKey();
+      };
 
-/* ============ CHATBOT (Supabase-backed) ============ */
-const log = $('log');
-function say(text, who) {
-  const d = document.createElement('div');
-  d.className = 'msg ' + who;
-  d.textContent = text;
-  log.appendChild(d);
-  log.scrollTop = log.scrollHeight;
-  return d;
-}
-say('Hi! Ask me about any enrolled student by name, ID, slot, or email—I check your live Supabase database.', 'bot');
+      makeDraggable(avatar, avatar);
+      makeDraggable(panel, panelHead);
+    }
 
-function formatStudent(s) {
-  const v = verifiedToday.get(s.slot);
-  return `${s.name || 'Unknown'} (ID: ${s.sid || '—'})\nSlot: ${s.slot} | Email: ${s.email || '—'}\nVerified today: ${v ? 'Yes at ' + v : 'Not yet'}`;
-}
+    /* ============ OPENROUTER AI ASSISTANT (SUPABASE-BACKED) ============ */
+    const log = $('log');
+    function say(text, who) {
+      const d = document.createElement('div');
+      d.className = 'msg ' + who;
+      d.textContent = text;
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+      return d;
+    }
 
-function localAnswer(q) {
-  const l = q.toLowerCase();
-  if (!dbRows.length) return 'The Supabase student_fingerprints table currently has 0 enrolled students.';
+    function formatStudent(s) {
+      const v = verifiedMap.get(Number(s.slot));
+      return `${s.name || 'Unknown'} (ID: ${s.sid || '—'})\nSlot: ${s.slot} | Email: ${s.email || '—'}\nVerified Status: ${v ? 'YES (' + v + ')' : 'NO'}`;
+    }
 
-  if (/how many|total|count/.test(l)) {
-    return `There are ${dbRows.length} enrolled students in Supabase (${verifiedToday.size} verified today, ${Math.max(0, 300 - dbRows.length)} slots free).`;
-  }
-  if (/list all|all students|everyone|show students/.test(l)) {
-    return `Enrolled students (${dbRows.length}):\n` + dbRows.map(s => `• Slot ${s.slot}: ${s.name} (${s.sid})`).join('\n');
-  }
-  if (/who.*verified|verified.*today|present/.test(l) && !/is\s+/.test(l)) {
-    const v = dbRows.filter(s => verifiedToday.has(s.slot));
-    return v.length
-      ? `Verified today (${v.length}):\n` + v.map(s => `• ${s.name} (${s.sid}) at ${verifiedToday.get(s.slot)}`).join('\n')
-      : 'No student has been verified in this session yet.';
-  }
+    function localAnswer(q) {
+      const l = q.toLowerCase();
+      if (!dbRows.length) return 'The Supabase student_fingerprints table currently has 0 enrolled students.';
 
-  const slotMatch = l.match(/slot\s*#?\s*(\d+)/);
-  if (slotMatch) {
-    const slotNum = parseInt(slotMatch[1], 10);
-    const s = dbRows.find(r => r.slot === slotNum);
-    return s ? formatStudent(s) : `No student is enrolled in slot ${slotNum}.`;
-  }
+      const yesRows = dbRows.filter(s => verifiedMap.has(Number(s.slot)));
+      const noRows = dbRows.filter(s => !verifiedMap.has(Number(s.slot)));
 
-  const bySid = dbRows.find(s => s.sid && l.includes(s.sid.toLowerCase()));
-  const byName = dbRows.find(s => s.name && (l.includes(s.name.toLowerCase()) || l.includes(s.name.split(' ')[0].toLowerCase())));
-  const s = bySid || byName;
-  if (s) return formatStudent(s);
+      if (/how many|total|count|summary/.test(l)) {
+        return `Live Summary:\n• Total Enrolled: ${dbRows.length}\n• Verified (Yes): ${yesRows.length}\n• Pending (No): ${noRows.length}\n• Free Slots: ${Math.max(0, 300 - dbRows.length)}`;
+      }
+      if (/list all|all students|everyone|show students/.test(l)) {
+        return `Enrolled Students (${dbRows.length}):\n` + dbRows.map(s => `• Slot ${s.slot}: ${s.name} (${s.sid}) — ${verifiedMap.has(Number(s.slot)) ? 'Yes' : 'No'}`).join('\n');
+      }
+      if (/who.*verified|verified.*yes|present/.test(l) && !/is\s+/.test(l)) {
+        return yesRows.length
+          ? `Verified = YES (${yesRows.length}):\n` + yesRows.map(s => `• ${s.name} (${s.sid}) at ${verifiedMap.get(Number(s.slot))}`).join('\n')
+          : 'No student has verified their fingerprint yet (all are "No").';
+      }
+      if (/pending|not verified|status no/.test(l)) {
+        return noRows.length
+          ? `Pending = NO (${noRows.length}):\n` + noRows.map(s => `• Slot ${s.slot}: ${s.name} (${s.sid})`).join('\n')
+          : 'All enrolled students are verified (Yes)!';
+      }
 
-  return null;
-}
+      const slotMatch = l.match(/slot\s*#?\s*(\d+)/);
+      if (slotMatch) {
+        const slotNum = parseInt(slotMatch[1], 10);
+        const s = dbRows.find(r => Number(r.slot) === slotNum);
+        return s ? formatStudent(s) : `No student is enrolled in Slot ${slotNum}.`;
+      }
 
-const SYSTEM = () => `You are Bio Vault AI for an ESP32 biometric attendance system backed by Supabase.
-Answer ONLY using the live Supabase records below. If a student or detail is not in the data, say you don't know. Keep answers brief.
+      const bySid = dbRows.find(s => s.sid && l.includes(s.sid.toLowerCase()));
+      const byName = dbRows.find(s => s.name && (l.includes(s.name.toLowerCase()) || l.includes(s.name.split(' ')[0].toLowerCase())));
+      const s = bySid || byName;
+      if (s) return formatStudent(s);
+
+      return null;
+    }
+
+    const SYSTEM = () => `You are Bio Vault AI for an ESP32 + R307 biometric verification system backed by Supabase.
+Answer concisely and accurately using the live Supabase records below (or help with ESP32/R307/OLED questions).
 Supabase student_fingerprints (${dbRows.length} rows):
-${dbRows.map(s => `- Slot ${s.slot} | Name: ${s.name} | ID: ${s.sid} | Email: ${s.email} | Verified today: ${verifiedToday.get(s.slot) || 'No'}`).join('\n')}`;
+${dbRows.map(s => `- Slot ${s.slot} | Name: ${s.name} | ID: ${s.sid} | Email: ${s.email} | Verified: ${verifiedMap.has(Number(s.slot)) ? 'Yes (' + verifiedMap.get(Number(s.slot)) + ')' : 'No'}`).join('\n')}`;
 
-const history = [];
-async function askAI(q) {
-  history.push({ role: 'user', content: q });
-  const headers = { 'Content-Type': 'application/json' };
-  if (AI.apiKey) headers.Authorization = 'Bearer ' + AI.apiKey;
-  const r = await fetch(AI.endpoint, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ model: AI.model, messages: [{ role: 'system', content: SYSTEM() }, ...history.slice(-8)] })
-  });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const j = await r.json();
-  const a = j.choices?.[0]?.message?.content?.trim();
-  if (!a) throw new Error('Empty reply');
-  history.push({ role: 'assistant', content: a });
-  return a;
-}
+    const history = [];
+    async function askAI(q) {
+      const apiKey = getOpenRouterKey();
+      if (!apiKey) {
+        throw new Error('No OpenRouter API key set. Paste it into OPENROUTER_API_KEY in index1_4.html or click the 🔑 icon.');
+      }
 
-async function ask(q) {
-  q = q.trim();
-  if (!q) return;
-  say(q, 'me');
-  $('q').value = '';
-  await refreshRecords();
-  const local = localAnswer(q);
-  if (local) { say(local, 'bot'); return; }
-  if (!AI.enabled) { say('Try asking "How many students are enrolled?", "List all students", or "Check slot 0".', 'bot'); return; }
-  const wait = say('Thinking…', 'bot');
-  try {
-    wait.textContent = await askAI(q);
-  } catch (e) {
-    history.pop();
-    wait.textContent = 'AI is unreachable right now (' + e.message + '). Try asking by student name, ID, or slot number.';
-  }
-}
+      history.push({ role: 'user', content: q });
 
-$('send').onclick = () => ask($('q').value);
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter') ask($('q').value); });
-document.querySelectorAll('.chip').forEach(c => c.onclick = () => ask(c.dataset.q));
-$('minBtn').onclick = () => $('chat').classList.toggle('min');
+      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': window.location.origin || 'http://localhost',
+          'X-Title': 'Bio Vault AI'
+        },
+        body: JSON.stringify({
+          model: OPENROUTER_MODEL,
+          messages: [
+            { role: 'system', content: SYSTEM() },
+            ...history.slice(-10)
+          ]
+        })
+      });
 
-let appStarted = false;
-const PIN_HASH_KEY = 'biovault_pin_hash';
-const PIN_SESSION_KEY = 'biovault_unlocked';
+      const j = await r.json();
+      if (!r.ok) {
+        throw new Error(j.error?.message || `HTTP ${r.status}`);
+      }
 
-async function hashPin(pin) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('biovault:' + pin));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
+      const a = j.choices?.[0]?.message?.content?.trim();
+      if (!a) throw new Error('Empty reply from OpenRouter');
 
-function renderPinGate() {
-  const hasPin = Boolean(localStorage.getItem(PIN_HASH_KEY));
-  $('pinErr').textContent = '';
-  $('pinInput').value = '';
-  $('pinConfirm').value = '';
-  if (hasPin) {
-    $('pinTitle').textContent = 'Bio Vault Access';
-    $('pinSub').textContent = 'Enter your PIN to access the dashboard.';
-    $('pinConfirm').classList.add('hidden');
-    $('pinSubmitBtn').textContent = 'Unlock';
-  } else {
-    $('pinTitle').textContent = 'Create Access PIN';
-    $('pinSub').textContent = 'Set a PIN (at least 4 digits) to protect your website.';
-    $('pinConfirm').classList.remove('hidden');
-    $('pinSubmitBtn').textContent = 'Create PIN & Enter';
-  }
-  setTimeout(() => $('pinInput').focus(), 50);
-}
+      history.push({ role: 'assistant', content: a });
+      return a;
+    }
 
-function unlockApp() {
-  sessionStorage.setItem(PIN_SESSION_KEY, '1');
-  $('pinGate').classList.add('hidden');
-  $('appWrap').classList.remove('hidden');
-  $('chat').classList.remove('hidden');
-  if (!appStarted) {
-    appStarted = true;
-    initMqtt();
-    refreshRecords();
-  }
-}
+    async function ask(q) {
+      q = q.trim();
+      if (!q) return;
+      say(q, 'me');
+      $('q').value = '';
+      await refreshRecords();
 
-function lockApp() {
-  sessionStorage.removeItem(PIN_SESSION_KEY);
-  $('appWrap').classList.add('hidden');
-  $('chat').classList.add('hidden');
-  $('pinGate').classList.remove('hidden');
-  renderPinGate();
-}
+      const local = localAnswer(q);
+      if (local) {
+        say(local, 'bot');
+        return;
+      }
 
-async function submitPin() {
-  const pin = $('pinInput').value.trim();
-  const savedHash = localStorage.getItem(PIN_HASH_KEY);
-  if (!savedHash) {
-    const confirm = $('pinConfirm').value.trim();
-    if (pin.length < 4) { $('pinErr').textContent = 'PIN must be at least 4 characters.'; return; }
-    if (pin !== confirm) { $('pinErr').textContent = 'PINs do not match.'; return; }
-    localStorage.setItem(PIN_HASH_KEY, await hashPin(pin));
-    unlockApp();
-    showToast('🔐 PIN created');
-    return;
-  }
-  if (!pin) { $('pinErr').textContent = 'Please enter your PIN.'; return; }
-  const enteredHash = await hashPin(pin);
-  if (enteredHash !== savedHash) {
-    $('pinErr').textContent = 'Incorrect PIN. Try again.';
-    $('pinInput').value = '';
-    $('pinInput').focus();
-    return;
-  }
-  unlockApp();
-}
+      const wait = say('Thinking…', 'bot');
+      try {
+        wait.textContent = await askAI(q);
+      } catch (e) {
+        if (history.length && history[history.length - 1].role === 'user') {
+          history.pop();
+        }
+        wait.textContent = 'OpenRouter error: ' + e.message;
+      }
+    }
 
-async function changePin() {
-  const current = prompt('Enter current PIN:');
-  if (current === null) return;
-  const savedHash = localStorage.getItem(PIN_HASH_KEY);
-  if (savedHash && (await hashPin(current.trim())) !== savedHash) {
-    alert('Incorrect current PIN.');
-    return;
-  }
-  const next = prompt('Enter new PIN (min 4 digits):');
-  if (!next || next.trim().length < 4) {
-    alert('PIN must be at least 4 characters.');
-    return;
-  }
-  localStorage.setItem(PIN_HASH_KEY, await hashPin(next.trim()));
-  showToast('🔐 PIN updated');
-}
+    $('send').onclick = () => ask($('q').value);
+    $('q').addEventListener('keydown', e => { if (e.key === 'Enter') ask($('q').value); });
+    document.querySelectorAll('.chip').forEach(c => c.onclick = () => ask(c.dataset.q));
 
-$('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitPin(); });
-$('pinConfirm').addEventListener('keydown', e => { if (e.key === 'Enter') submitPin(); });
-
-window.addEventListener('load', () => {
-  if (localStorage.getItem(PIN_HASH_KEY) && sessionStorage.getItem(PIN_SESSION_KEY) === '1') {
-    unlockApp();
-  } else {
-    renderPinGate();
-  }
-});
-</script>
+    /* ============ BOOTSTRAP ============ */
+    window.addEventListener('load', () => {
+      loadVerifiedStorage();
+      updateKeyBadge();
+      initRobot();
+      say('Hi! I\'m Bio Vault AI 🤖 Ask me about enrolled students, slots, or verification status.', 'bot');
+      initMqtt();
+      refreshRecords();
+    });
+  </script>
 </body>
+
 </html>
