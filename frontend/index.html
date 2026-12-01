@@ -644,15 +644,15 @@
 
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script>
+  <script type="module">
     /* ============ CONFIG ============ */
     const SUPABASE_URL = 'https://xxjkujrihaguooycpevx.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh4amt1anJpaGFndW9veWNwZXZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjE0ODAsImV4cCI6MjExMTMzNzQ4MH0.dgpCWnsAoI4YpxnNp2Hy0kW5MfM6klbRRFOpiAmWU2g';
 
-    // Paste your OpenRouter API key below (sk-or-v1-...) or click the 🔑 icon in the chat header
-   const RAW_ENV_KEY = '%VITE_OPENROUTER_API_KEY%';
-   const OPENROUTER_API_KEY = RAW_ENV_KEY.startsWith('sk-or-') ? RAW_ENV_KEY : '';
-   const OPENROUTER_MODEL = 'openrouter/free';
+    // Reads VITE_OPENROUTER_API_KEY from Vercel/Vite env at build time, or falls back to the 🔑 button
+    const OPENROUTER_API_KEY = (import.meta.env?.VITE_OPENROUTER_API_KEY || '').trim();
+    const OPENROUTER_MODEL = 'openrouter/free';
+
     let mqttClient;
     let dbRows = [];
     const verifiedMap = new Map(); // slot (Number) -> verified timestamp string
@@ -717,7 +717,7 @@
 
     /* ============ OPENROUTER KEY MANAGEMENT ============ */
     function getOpenRouterKey() {
-      return OPENROUTER_API_KEY.trim() || localStorage.getItem('biovault_openrouter_key') || '';
+      return OPENROUTER_API_KEY || localStorage.getItem('biovault_openrouter_key') || '';
     }
 
     function updateKeyBadge() {
@@ -1523,7 +1523,7 @@ ${dbRows.map(s => `- Slot ${s.slot} | Name: ${s.name} | ID: ${s.sid} | Email: ${
     async function askAI(q) {
       const apiKey = getOpenRouterKey();
       if (!apiKey) {
-        throw new Error('No OpenRouter API key set. Paste it into OPENROUTER_API_KEY in index1_4.html or click the 🔑 icon.');
+        throw new Error('No OpenRouter API key set. Add VITE_OPENROUTER_API_KEY in Vercel or click the 🔑 icon.');
       }
 
       history.push({ role: 'user', content: q });
@@ -1586,6 +1586,8 @@ ${dbRows.map(s => `- Slot ${s.slot} | Name: ${s.name} | ID: ${s.sid} | Email: ${
     document.querySelectorAll('.chip').forEach(c => c.onclick = () => ask(c.dataset.q));
 
     /* ============ BOOTSTRAP ============ */
+    Object.assign(window, { refreshRecords, sendEnroll, sendVerify, sendDelete });
+
     window.addEventListener('load', () => {
       loadVerifiedStorage();
       updateKeyBadge();
