@@ -650,9 +650,9 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh4amt1anJpaGFndW9veWNwZXZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjE0ODAsImV4cCI6MjExMTMzNzQ4MH0.dgpCWnsAoI4YpxnNp2Hy0kW5MfM6klbRRFOpiAmWU2g';
 
     // Paste your OpenRouter API key below (sk-or-v1-...) or click the 🔑 icon in the chat header
-    const RAW_ENV_KEY = '%VITE_OPENROUTER_API_KEY%';
-    const OPENROUTER_API_KEY = RAW_ENV_KEY.startsWith('sk-or-') ? RAW_ENV_KEY : '';
-
+   const RAW_ENV_KEY = '%VITE_OPENROUTER_API_KEY%';
+   const OPENROUTER_API_KEY = RAW_ENV_KEY.startsWith('sk-or-') ? RAW_ENV_KEY : '';
+   const OPENROUTER_MODEL = 'openrouter/free';
     let mqttClient;
     let dbRows = [];
     const verifiedMap = new Map(); // slot (Number) -> verified timestamp string
