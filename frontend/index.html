@@ -6,11 +6,392 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#030711">
     <title>BIO_VAULT // Cybernetic Biometric Cloud Terminal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="bio-vault.css">
+    <style>
+        /* =========================================================
+           PROFESSIONAL CYBERNETIC AUTHENTICATION GATEWAY
+           ========================================================= */
+        #authGate {
+            position: fixed;
+            inset: 0;
+            z-index: 980;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+            background: radial-gradient(circle at 50% 35%, rgba(3, 12, 28, 0.76) 0%, rgba(2, 5, 14, 0.94) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0.42s ease,
+                transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #authGate.unlocked {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(1.03);
+        }
+
+        .auth-card {
+            position: relative;
+            width: min(450px, 100%);
+            background: var(--panel, rgba(7, 14, 28, 0.92));
+            border: 1px solid var(--line-strong, rgba(0, 240, 255, 0.6));
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88), 0 0 36px var(--glow-primary, rgba(0, 240, 255, 0.16));
+            padding: 28px 26px 24px;
+            border-radius: 6px;
+            clip-path: polygon(0 14px, 14px 0,
+                    calc(100% - 14px) 0, 100% 14px,
+                    100% calc(100% - 14px), calc(100% - 14px) 100%,
+                    14px 100%, 0 calc(100% - 14px));
+            animation: authBoot 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes authBoot {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .auth-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .auth-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .auth-brand-badge {
+            width: 42px;
+            height: 42px;
+            background: var(--grad, linear-gradient(135deg, #00f0ff 0%, #2563eb 100%));
+            color: var(--btn-text, #020813);
+            display: grid;
+            place-items: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 15px;
+            clip-path: polygon(25% 5%, 75% 5%, 98% 50%, 75% 95%, 25% 95%, 2% 50%);
+            flex-shrink: 0;
+        }
+
+        .auth-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            color: var(--text, #e6f4ff);
+            display: block;
+        }
+
+        .auth-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            color: var(--accent, #00f0ff);
+            letter-spacing: 0.06em;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            background: var(--panel2, rgba(4, 9, 20, 0.92));
+            border: 1px solid var(--line, rgba(0, 240, 255, 0.22));
+            border-radius: 4px;
+            padding: 4px;
+            margin-bottom: 18px;
+        }
+
+        .auth-tab {
+            background: transparent;
+            border: 0;
+            color: var(--muted, #7b96b8);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 9px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .auth-tab.active {
+            background: var(--grad, linear-gradient(135deg, #00f0ff 0%, #2563eb 100%));
+            color: var(--btn-text, #020813);
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .auth-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .auth-field label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--muted, #7b96b8);
+            text-transform: uppercase;
+        }
+
+        .auth-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .auth-input-wrap input {
+            padding-right: 44px;
+        }
+
+        .auth-eye-btn {
+            position: absolute;
+            right: 8px;
+            background: transparent;
+            border: 0;
+            color: var(--muted, #7b96b8);
+            cursor: pointer;
+            padding: 6px 8px;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .auth-eye-btn:hover {
+            color: var(--accent, #00f0ff);
+        }
+
+        .auth-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            color: var(--muted, #7b96b8);
+        }
+
+        .auth-remember {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .auth-remember input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            min-height: 15px;
+            accent-color: var(--accent, #00f0ff);
+            cursor: pointer;
+        }
+
+        .auth-link-btn {
+            background: transparent;
+            border: 0;
+            color: var(--accent, #00f0ff);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .auth-link-btn:hover {
+            filter: brightness(1.2);
+        }
+
+        .auth-status-msg {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            line-height: 1.45;
+            padding: 10px 12px;
+            border-radius: 4px;
+            background: var(--input-bg, rgba(3, 8, 18, 0.95));
+            border: 1px solid var(--line, rgba(0, 240, 255, 0.22));
+            color: var(--muted, #7b96b8);
+            display: none;
+        }
+
+        .auth-status-msg.show {
+            display: block;
+        }
+
+        .auth-status-msg.err {
+            border-color: rgba(255, 42, 109, 0.55);
+            background: rgba(255, 42, 109, 0.12);
+            color: #ff6b98;
+        }
+
+        .auth-status-msg.ok {
+            border-color: rgba(0, 255, 157, 0.55);
+            background: rgba(0, 255, 157, 0.12);
+            color: var(--green, #00ff9d);
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 16px 0 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            color: var(--muted, #7b96b8);
+            letter-spacing: 0.08em;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--line, rgba(0, 240, 255, 0.22));
+        }
+
+        .auth-demo-btn {
+            width: 100%;
+            background: var(--panel2, rgba(4, 9, 20, 0.92));
+            color: var(--text, #e6f4ff);
+            border: 1px solid var(--line, rgba(0, 240, 255, 0.28));
+            border-radius: 4px;
+            padding: 10px 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .auth-demo-btn:hover {
+            border-color: var(--accent, #00f0ff);
+            background: var(--grad-alt, rgba(0, 240, 255, 0.1));
+        }
+
+        .operator-pill {
+            color: var(--accent, #00f0ff) !important;
+            border-color: var(--line-strong, rgba(0, 240, 255, 0.5)) !important;
+            max-width: 190px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .signout-btn {
+            border-color: rgba(255, 42, 109, 0.45) !important;
+            color: var(--red, #ff2a6d) !important;
+        }
+
+        .signout-btn:hover {
+            background: rgba(255, 42, 109, 0.16) !important;
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 22px 18px 20px;
+            }
+
+            .auth-form input {
+                font-size: 16px;
+            }
+        }
+    </style>
 </head>
 
 <body class="product-only-mode">
+    <!-- =========================================================
+         PROFESSIONAL OPERATOR SIGN-IN GATEWAY
+         ========================================================= -->
+    <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authGateHeading">
+        <div class="auth-card hud-corners spotlight-surface">
+            <div class="auth-header">
+                <div class="auth-brand">
+                    <div class="auth-brand-badge">BV</div>
+                    <div>
+                        <strong class="auth-title" id="authGateHeading">BIO_VAULT</strong>
+                        <span class="auth-subtitle">AUTHORIZED OPERATOR GATEWAY</span>
+                    </div>
+                </div>
+                <span class="mono" style="font-size:10px;">TLS // SUPABASE</span>
+            </div>
+
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab active" id="tabSignIn" role="tab" aria-selected="true"
+                    onclick="switchAuthMode('signin')">SIGN IN</button>
+                <button type="button" class="auth-tab" id="tabSignUp" role="tab" aria-selected="false"
+                    onclick="switchAuthMode('signup')">REGISTER</button>
+            </div>
+
+            <form class="auth-form" id="authForm" onsubmit="handleAuthSubmit(event)">
+                <div class="auth-field" id="authNameField" style="display:none;">
+                    <label for="authFullName">Operator / Faculty Name</label>
+                    <input id="authFullName" type="text" placeholder="Dr. A. Sharma / Lab Admin" autocomplete="name">
+                </div>
+
+                <div class="auth-field">
+                    <label for="authEmail">Institutional Email</label>
+                    <input id="authEmail" type="email" placeholder="operator@institution.edu" autocomplete="email"
+                        required>
+                </div>
+
+                <div class="auth-field">
+                    <label for="authPassword">Security Passkey / Password</label>
+                    <div class="auth-input-wrap">
+                        <input id="authPassword" type="password" placeholder="••••••••••••"
+                            autocomplete="current-password" minlength="6" required>
+                        <button type="button" class="auth-eye-btn" id="togglePassBtn"
+                            onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">👁</button>
+                    </div>
+                </div>
+
+                <div class="auth-meta-row" id="authSignInOptions">
+                    <label class="auth-remember">
+                        <input type="checkbox" id="authRemember" checked>
+                        <span>Keep session active</span>
+                    </label>
+                    <button type="button" class="auth-link-btn" onclick="handlePasswordReset()">Reset password</button>
+                </div>
+
+                <div id="authStatusMsg" class="auth-status-msg" role="status"></div>
+
+                <button type="submit" class="btn" id="authSubmitBtn">AUTHENTICATE TERMINAL ▶</button>
+            </form>
+
+            <div class="auth-divider">OR STAGE / LAB ACCESS</div>
+            <button type="button" class="auth-demo-btn" onclick="launchDemoSession()">⚡ ENTER WITH DEMO OPERATOR
+                CREDENTIALS</button>
+        </div>
+    </div>
+
     <div class="cyber-backdrop" aria-hidden="true"></div>
     <div class="cyber-grid" aria-hidden="true"></div>
     <div class="bg-product-stage" aria-hidden="true">
@@ -27,7 +408,8 @@
                 <div class="brand" onclick="goToSection(0)" title="Return to Product-Only Showcase">
                     <div class="brand-hex">BV</div>
                     <div>
-                        <strong class="brand-title">BIO_VAULT <span class="mono" style="font-size:10px;">CLOUD_v4.0</span></strong>
+                        <strong class="brand-title">BIO_VAULT <span class="mono"
+                                style="font-size:10px;">CLOUD_v4.0</span></strong>
                         <span class="brand-sub">NODE_01 // SUPABASE CLOUD TEMPLATES • R307 FLASH: ZERO</span>
                     </div>
                 </div>
@@ -37,13 +419,20 @@
                         <button class="theme-btn" data-set-theme="matrix">MATRIX</button>
                         <button class="theme-btn" data-set-theme="overclock">OVERCLOCK</button>
                     </div>
-                    <span class="status-pill auto-live" id="globalAutoPill" onclick="toggleContinuousVerify()" title="Click to stop Continuous ESP32 Scan">● AUTO-SCAN LIVE (STOP)</span>
+                    <span class="status-pill auto-live" id="globalAutoPill" onclick="toggleContinuousVerify()"
+                        title="Click to stop Continuous ESP32 Scan">● AUTO-SCAN LIVE (STOP)</span>
                     <span class="status-pill clock" id="liveClock">-- --- ---- • --:--:--</span>
-                    <span class="status-pill"><span class="led" id="mqttDot"></span><span id="mqttStatus">MQTT: LINKING…</span></span>
-                    <span class="status-pill"><span class="led" id="dbDot"></span><span id="dbStatus">DB: PROBING…</span></span>
+                    <span class="status-pill"><span class="led" id="mqttDot"></span><span id="mqttStatus">MQTT:
+                            LINKING…</span></span>
+                    <span class="status-pill"><span class="led" id="dbDot"></span><span id="dbStatus">DB:
+                            PROBING…</span></span>
+                    <span class="status-pill operator-pill" id="operatorBadge" title="Authenticated Operator">OP:
+                        GUEST</span>
                     <button class="btn ghost" onclick="toggleChatPanel()">💬 AI</button>
                     <button class="btn ghost" onclick="goToSection(0)">⌂ 3D</button>
                     <button class="btn ghost" onclick="refreshAll()">↻ SYNC</button>
+                    <button class="btn ghost signout-btn" onclick="signOutOperator()" title="Lock Terminal & Sign Out">⏻
+                        SIGN OUT</button>
                 </div>
             </section>
         </div>
@@ -56,10 +445,6 @@
                         <h1>BIO_VAULT</h1>
                         <span>MANTRA OPTICAL BIOMETRIC TERMINAL</span>
                     </div>
-                    <button class="wheel-cue" onclick="nextSection()" aria-label="Scroll or Tap to Enter">
-                        <div class="mouse-icon"></div>
-                        <span>SCROLL OR TAP TO ENTER ↓</span>
-                    </button>
                 </div>
             </section>
 
@@ -68,26 +453,34 @@
                 <div class="section-inner">
                     <section class="rack-module hud-corners spotlight-surface enter-slide">
                         <span class="sys-tag">SECTION_01 // BIOMETRIC CLOUD ENROLLMENT</span>
-                        <h2>Enroll Student to Supabase Vault</h2>
-                        <p class="sub">Capture a 512-byte fingerprint template on the optical scanner and stream it directly to Supabase (<span class="mono">fingerprint_templates</span>) with zero local sensor storage.</p>
+                        <h2>Enroll Student to Database Vault</h2>
+                        <p class="sub">Capture a 512-byte fingerprint template on the optical scanner and stream it
+                            directly to Database (<span class="mono">fingerprint_templates</span>) with zero local
+                            storage.</p>
                         <div class="split-2">
                             <div class="blade-card spotlight-surface enter-slide enter-slide-d1">
                                 <h3><span>Student Enrollment Form</span><span class="blade-id">BLADE_A1</span></h3>
                                 <input id="enrolName" placeholder="FULL_NAME (e.g. Yashwanth G)" autocomplete="name">
                                 <input id="enrolSID" placeholder="STUDENT_ID (e.g. 4VV25EE)" autocomplete="off">
                                 <input id="enrolEmail" type="email" placeholder="EMAIL_ADDR" autocomplete="email">
-                                <button class="btn" id="enrolBtn" onclick="sendEnroll()">Enroll &amp; Upload Template</button>
+                                <button class="btn" id="enrolBtn" onclick="sendEnroll()">Enroll &amp; Upload
+                                    Template</button>
                             </div>
                             <div class="blade-card spotlight-surface enter-slide enter-slide-d2">
-                                <h3><span>Vault Capacity &amp; Slot Purge</span><span class="blade-id">CLOUD_SYNC</span></h3>
-                                <p class="sub">Enrolled templates live in cloud slots <span class="mono">0–299</span>. Current capacity: <strong id="enrollCapText" style="color:var(--accent);">0 / 300</strong>.</p>
-                                <input id="delSlot" type="number" inputmode="numeric" min="0" max="299" placeholder="PURGE_SLOT (0–299)">
+                                <h3><span>Vault Capacity &amp; Slot Purge</span><span class="blade-id">CLOUD_SYNC</span>
+                                </h3>
+                                <p class="sub">Enrolled templates live in cloud slots <span class="mono">0–299</span>.
+                                    Current capacity: <strong id="enrollCapText" style="color:var(--accent);">0 /
+                                        300</strong>.</p>
+                                <input id="delSlot" type="number" inputmode="numeric" min="0" max="299"
+                                    placeholder="PURGE_SLOT (0–299)">
                                 <button class="btn danger" onclick="sendDelete()">Delete Cloud Slot</button>
                             </div>
                         </div>
                         <div class="section-nav-row">
                             <button class="btn ghost" onclick="prevSection()">◀ BACK TO PRODUCT</button>
-                            <button class="btn" style="width:auto;padding:11px 22px;" onclick="nextSection()">NEXT: CONTINUOUS ESP32 SCAN ▶</button>
+                            <button class="btn" style="width:auto;padding:11px 22px;"
+                                onclick="nextSection()">Attendence</button>
                         </div>
                     </section>
                 </div>
@@ -97,37 +490,60 @@
             <section class="stage-section upcoming" data-section="2">
                 <div class="section-inner">
                     <section class="rack-module hud-corners spotlight-surface enter-slide">
-                        <span class="sys-tag">SECTION_02 // CONTINUOUS ESP32 BIOMETRIC CAPTURE</span>
+                        <span class="sys-tag">SECTION_02 // CONTINUOUS BIOMETRICS CAPTURE</span>
                         <h2>Auto-Attendance Verification Stream</h2>
-                        <p class="sub">Flip the single toggle button <strong>ON</strong> to continuously take students from the ESP32 + optical sensor, show their Name &amp; ID on the OLED, and stream <strong>Present</strong> records into the Result Sheet.</p>
+                        <p class="sub">Flip the single toggle button <strong>ON</strong> to continuously take students
+                            from the ESP32 + optical sensor, show their Name &amp; ID on the OLED, and stream
+                            <strong>Present</strong> records into the Result Sheet.
+                        </p>
                         <div class="split-2">
                             <div class="blade-card spotlight-surface enter-slide enter-slide-d1">
                                 <h3><span>ESP32 Continuous Capture</span><span class="blade-id">AUTO_LOOP</span></h3>
-                                <button class="auto-toggle-btn" id="autoScanToggle" onclick="toggleContinuousVerify()" aria-pressed="false">
+                                <button class="auto-toggle-btn" id="autoScanToggle" onclick="toggleContinuousVerify()"
+                                    aria-pressed="false">
                                     <div>
-                                        <span class="toggle-title" id="autoToggleTitle">CONTINUOUS ESP32 SCAN: OFF</span>
-                                        <span class="toggle-sub" id="autoToggleSub">Tap to turn ON &amp; continuously verify students</span>
+                                        <span class="toggle-title" id="autoToggleTitle">CONTINUOUS ESP32 SCAN:
+                                            OFF</span>
+                                        <span class="toggle-sub" id="autoToggleSub">Tap to turn ON &amp; continuously
+                                            verify students</span>
                                     </div>
                                     <div class="switch-pill"></div>
                                 </button>
                                 <div class="scanner-stage" id="scannerStage">
                                     <div class="fp-sensor" aria-hidden="true">
                                         <div class="fp-laser"></div>
-                                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg>
+                                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4" />
+                                            <path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2" />
+                                            <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+                                            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+                                            <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+                                            <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+                                            <path d="M2 16h.01" />
+                                            <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+                                            <path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2" />
+                                        </svg>
                                     </div>
-                                    <div id="verifyResult" class="verify-box">STATUS: STANDBY // TOGGLE ON TO START CONTINUOUS SCAN</div>
+                                    <div id="verifyResult" class="verify-box">STATUS: STANDBY // TOGGLE ON TO START
+                                        CONTINUOUS SCAN</div>
                                 </div>
                             </div>
                             <div class="blade-card spotlight-surface enter-slide enter-slide-d2">
-                                <h3><span>Live Verified Feed</span><span class="blade-id" id="sessionScanCount">0 CAPTURED</span></h3>
+                                <h3><span>Live Verified Feed</span><span class="blade-id" id="sessionScanCount">0
+                                        CAPTURED</span></h3>
                                 <div class="live-stream-list" id="liveStreamList">
-                                    <div class="sub" style="padding:18px 8px;text-align:center;">Waiting for ESP32 scans… Turn ON the continuous button to start logging students automatically.</div>
+                                    <div class="sub" style="padding:18px 8px;text-align:center;">Waiting for ESP32
+                                        scans… Turn ON the continuous button to start logging students automatically.
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         <div class="section-nav-row">
                             <button class="btn ghost" onclick="prevSection()">◀ ENROLLMENT</button>
-                            <button class="btn" style="width:auto;padding:11px 22px;" onclick="nextSection()">NEXT: LIVE TELEMETRY ▶</button>
+                            <button class="btn" style="width:auto;padding:11px 22px;" onclick="nextSection()">DATA
+                                storage details</button>
                         </div>
                     </section>
                 </div>
@@ -137,18 +553,35 @@
             <section class="stage-section upcoming" data-section="3">
                 <div class="section-inner">
                     <section class="rack-module hud-corners spotlight-surface enter-slide">
-                        <span class="sys-tag">SECTION_03 // LIVE SERVER TELEMETRY</span>
+                        <span class="sys-tag">SECTION_03 // LIVE SERVER DATA</span>
                         <h2>Cloud Biometric Node Diagnostics</h2>
-                        <p class="sub">Real-time synchronization metrics between your ESP32 + optical sensor hardware and Supabase Cloud storage.</p>
+                        <p class="sub"></p>
                         <div class="kpi-grid enter-slide enter-slide-d1">
-                            <div class="kpi-node spotlight-surface"><div class="kpi-label"><span>CLOUD_TEMPLATES</span><span>[01]</span></div><div class="kpi-val" id="kpiTotal">0</div><div class="kpi-sub">Stored in Supabase (<span style="color:var(--accent);">fingerprint_templates</span>)</div></div>
-                            <div class="kpi-node spotlight-surface"><div class="kpi-label"><span>RESULT_SHEET</span><span style="color:var(--green);">[TEMP]</span></div><div class="kpi-val" id="kpiSheetCount" style="color:var(--green);">0</div><div class="kpi-sub" id="kpiDateLabel">Ready for CSV export &amp; wipe</div></div>
-                            <div class="kpi-node spotlight-surface"><div class="kpi-label"><span>SENSOR_LOCAL_FLASH</span><span style="color:var(--amber);">[LOCKED]</span></div><div class="kpi-val" style="color:var(--amber);">0</div><div class="kpi-sub">Zero fingerprints stored on sensor</div></div>
-                            <div class="kpi-node spotlight-surface"><div class="kpi-label"><span>CLOUD_CAPACITY</span><span id="kpiCapPct">0%</span></div><div class="kpi-val" id="kpiFree">300</div><div class="kpi-sub">Available cloud slots / 300</div><div class="cap-track"><div class="cap-fill" id="kpiBar"></div></div></div>
+                            <div class="kpi-node spotlight-surface">
+                                <div class="kpi-label"><span>CLOUD_TEMPLATES</span><span>[01]</span></div>
+                                <div class="kpi-val" id="kpiTotal">0</div>
+                                <div class="kpi-sub">Stored in Supabase (<span
+                                        style="color:var(--accent);">fingerprint_templates</span>)</div>
+                            </div>
+                            <div class="kpi-node spotlight-surface">
+                                <div class="kpi-label"><span>RESULT_SHEET</span><span
+                                        style="color:var(--green);">[TEMP]</span></div>
+                                <div class="kpi-val" id="kpiSheetCount" style="color:var(--green);">0</div>
+                                <div class="kpi-sub" id="kpiDateLabel">Ready for CSV export &amp; wipe</div>
+                            </div>
+                            <div class="kpi-node spotlight-surface">
+                                <div class="kpi-label"><span>CLOUD_CAPACITY</span><span id="kpiCapPct">0%</span></div>
+                                <div class="kpi-val" id="kpiFree">300</div>
+                                <div class="kpi-sub">Available cloud slots / 300</div>
+                                <div class="cap-track">
+                                    <div class="cap-fill" id="kpiBar"></div>
+                                </div>
+                            </div>
                         </div>
                         <div class="section-nav-row">
                             <button class="btn ghost" onclick="prevSection()">◀ CONTINUOUS SCAN</button>
-                            <button class="btn" style="width:auto;padding:11px 22px;" onclick="nextSection()">FINAL SECTION: CSV RESULT SHEET ▶</button>
+                            <button class="btn" style="width:auto;padding:11px 22px;" onclick="nextSection()">student
+                                data</button>
                         </div>
                     </section>
                 </div>
@@ -160,22 +593,46 @@
                     <section class="rack-module hud-corners spotlight-surface enter-slide">
                         <div class="sheet-header">
                             <div>
-                                <span class="sys-tag">SECTION_04 // FINAL RESULT SHEET &amp; CSV EXPORT</span>
-                                <h2>Live Present Result Sheet</h2>
-                                <p class="sub">Backed by Supabase (<span class="mono">attendance_result_sheet</span>). Click <strong>Download &amp; Clear Sheet (CSV)</strong> to export all verified students to your device and reset the sheet.</p>
+                                <span class="sys-tag">SECTION_04 // FINAL RESULT SHEET &amp; EXPORT DATA FILE</span>
+                                <h2>Attendance Sheet</h2>
+                                <p class="sub">Backed by Database (<span class="mono">Attendance result sheet</span>).
+                                    Click <strong>Download Sheet </strong> to export all verified
+                                    students to your device and reset the sheet.</p>
                             </div>
                             <div class="sheet-actions">
-                                <button class="btn ghost warn" onclick="openResetConfirm()" title="Wipe all rows without downloading CSV">↺ WIPE_SHEET</button>
-                                <button class="btn" id="downloadPurgeBtn" style="width:auto;padding:13px 22px;" onclick="downloadAndClearResultSheet()">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                                    Download &amp; Clear Sheet (CSV)
+                                <button class="btn ghost warn" onclick="openResetConfirm()"
+                                    title="Wipe all rows without downloading CSV">↺ WIPE SHEET</button>
+                                <button class="btn" id="downloadPurgeBtn" style="width:auto;padding:13px 22px;"
+                                    onclick="downloadAndClearResultSheet()">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                        <polyline points="7 10 12 15 17 10" />
+                                        <line x1="12" y1="15" x2="12" y2="3" />
+                                    </svg>
+                                    Download Sheet
                                 </button>
                             </div>
                         </div>
                         <div class="table-shell enter-slide enter-slide-d1">
                             <table class="cyber-table">
-                                <thead><tr><th>#</th><th>Slot</th><th>Student Name</th><th>Student ID</th><th>Email</th><th>Status</th><th>Verified Time</th></tr></thead>
-                                <tbody id="resultSheetBody"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:26px;">RESULT SHEET IS EMPTY // SCAN A FINGERPRINT TO RECORD LATEST PRESENTS</td></tr></tbody>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Slot</th>
+                                        <th>Student Name</th>
+                                        <th>Student ID</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                        <th>Verified Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultSheetBody">
+                                    <tr>
+                                        <td colspan="7" style="text-align:center;color:var(--muted);padding:26px;">
+                                            RESULT SHEET IS EMPTY // SCAN A FINGERPRINT TO RECORD LATEST PRESENTS</td>
+                                    </tr>
+                                </tbody>
                             </table>
                         </div>
                         <div class="section-nav-row">
@@ -190,11 +647,16 @@
 
     <!-- Desktop & Mobile Section Navigation -->
     <nav class="techfest-rail" aria-label="Section Navigation">
-        <button class="rail-item active" data-rail="0" onclick="goToSection(0)"><span class="rail-label">00 // PRODUCT</span><span class="rail-node"></span></button>
-        <button class="rail-item" data-rail="1" onclick="goToSection(1)"><span class="rail-label">01 // ENROLL</span><span class="rail-node"></span></button>
-        <button class="rail-item" data-rail="2" onclick="goToSection(2)"><span class="rail-label">02 // AUTO-SCAN</span><span class="rail-node"></span></button>
-        <button class="rail-item" data-rail="3" onclick="goToSection(3)"><span class="rail-label">03 // TELEMETRY</span><span class="rail-node"></span></button>
-        <button class="rail-item" data-rail="4" onclick="goToSection(4)"><span class="rail-label">04 // CSV SHEET</span><span class="rail-node"></span></button>
+        <button class="rail-item active" data-rail="0" onclick="goToSection(0)"><span class="rail-label">00 //
+                PRODUCT</span><span class="rail-node"></span></button>
+        <button class="rail-item" data-rail="1" onclick="goToSection(1)"><span class="rail-label">01 //
+                ENROLL</span><span class="rail-node"></span></button>
+        <button class="rail-item" data-rail="2" onclick="goToSection(2)"><span class="rail-label">02 //
+                AUTO-SCAN</span><span class="rail-node"></span></button>
+        <button class="rail-item" data-rail="3" onclick="goToSection(3)"><span class="rail-label">03 //
+                TELEMETRY</span><span class="rail-node"></span></button>
+        <button class="rail-item" data-rail="4" onclick="goToSection(4)"><span class="rail-label">04 // CSV
+                SHEET</span><span class="rail-node"></span></button>
     </nav>
     <nav class="mobile-nav-bar" aria-label="Mobile Section Switcher">
         <button class="mob-step" onclick="prevSection()" aria-label="Previous section">◀</button>
@@ -211,10 +673,12 @@
         <div class="confirm-box">
             <span class="sys-tag" style="color:var(--amber);border-color:var(--amber);">WARN // SHEET_PURGE</span>
             <h3 style="margin:12px 0 8px;">Wipe Temporary Result Sheet?</h3>
-            <p class="sub" style="margin-bottom:18px;">This clears all current rows from <span class="mono">attendance_result_sheet</span> in Supabase without downloading a CSV file.</p>
+            <p class="sub" style="margin-bottom:18px;">This clears all current rows from <span
+                    class="mono">attendance_result_sheet</span> in Supabase without downloading a CSV file.</p>
             <div style="display:flex;gap:10px;justify-content:flex-end;">
                 <button class="btn ghost" onclick="closeResetConfirm()">CANCEL</button>
-                <button class="btn" style="width:auto;padding:10px 18px;min-height:38px;" onclick="confirmResetSheet()">CONFIRM WIPE</button>
+                <button class="btn" style="width:auto;padding:10px 18px;min-height:38px;"
+                    onclick="confirmResetSheet()">CONFIRM WIPE</button>
             </div>
         </div>
     </div>
@@ -223,11 +687,14 @@
         <div class="confirm-box">
             <span class="sys-tag">AUTH // OPENROUTER_KEY</span>
             <h3 style="margin:12px 0 8px;">Configure OpenRouter Key</h3>
-            <p class="sub" style="margin-bottom:12px;">Paste your OpenRouter API key (<span class="mono">sk-or-v1-...</span>) or leave empty to clear the saved key.</p>
-            <input id="keyInput" type="password" placeholder="sk-or-v1-..." autocomplete="off" style="margin-bottom:16px;">
+            <p class="sub" style="margin-bottom:12px;">Paste your OpenRouter API key (<span
+                    class="mono">sk-or-v1-...</span>) or leave empty to clear the saved key.</p>
+            <input id="keyInput" type="password" placeholder="sk-or-v1-..." autocomplete="off"
+                style="margin-bottom:16px;">
             <div style="display:flex;gap:10px;justify-content:flex-end;">
                 <button class="btn ghost" onclick="closeKeyModal()">CANCEL</button>
-                <button class="btn" style="width:auto;padding:10px 18px;min-height:38px;" onclick="saveKeyModal()">SAVE KEY</button>
+                <button class="btn" style="width:auto;padding:10px 18px;min-height:38px;" onclick="saveKeyModal()">SAVE
+                    KEY</button>
             </div>
         </div>
     </div>
@@ -235,14 +702,26 @@
     <!-- Draggable 3D Robot Avatar & AI Chat Console -->
     <div id="robotAvatar" role="button" tabindex="0" aria-label="Open Bio Vault AI Chat">
         <div id="robotBubble">TAP TO CHAT</div>
-        <div id="robotBody"><canvas id="robotCanvas" width="280" height="280"></canvas><div id="robotBadge"></div></div>
+        <div id="robotBody"><canvas id="robotCanvas" width="280" height="280"></canvas>
+            <div id="robotBadge"></div>
+        </div>
     </div>
 
     <div id="chatPanel" class="closed">
         <div class="chat-head" id="chatPanelHead">
-            <div class="chat-head-ico"><svg width="22" height="22" viewBox="12 10 76 50" fill="none"><rect x="15" y="27" width="8" height="17" rx="4" fill="#ff7a00" stroke="#151d2e" stroke-width="3"/><rect x="77" y="27" width="8" height="17" rx="4" fill="#ff7a00" stroke="#151d2e" stroke-width="3"/><rect x="20" y="14" width="60" height="42" rx="16" fill="#ffffff" stroke="#151d2e" stroke-width="3"/><rect x="26" y="20" width="48" height="30" rx="10" fill="#181210"/><path d="M 33 34 C 33 27.5, 43 27.5, 43 34 Z" fill="#ff9429"/><path d="M 57 34 C 57 27.5, 67 27.5, 67 34 Z" fill="#ff9429"/><path d="M 45.5 39.5 L 54.5 39.5 C 54.5 44.5, 45.5 44.5, 45.5 39.5 Z" fill="#ff9429"/></svg></div>
+            <div class="chat-head-ico"><svg width="22" height="22" viewBox="12 10 76 50" fill="none">
+                    <rect x="15" y="27" width="8" height="17" rx="4" fill="#ff7a00" stroke="#151d2e" stroke-width="3" />
+                    <rect x="77" y="27" width="8" height="17" rx="4" fill="#ff7a00" stroke="#151d2e" stroke-width="3" />
+                    <rect x="20" y="14" width="60" height="42" rx="16" fill="#ffffff" stroke="#151d2e"
+                        stroke-width="3" />
+                    <rect x="26" y="20" width="48" height="30" rx="10" fill="#181210" />
+                    <path d="M 33 34 C 33 27.5, 43 27.5, 43 34 Z" fill="#ff9429" />
+                    <path d="M 57 34 C 57 27.5, 67 27.5, 67 34 Z" fill="#ff9429" />
+                    <path d="M 45.5 39.5 L 54.5 39.5 C 54.5 44.5, 45.5 44.5, 45.5 39.5 Z" fill="#ff9429" />
+                </svg></div>
             <div><b>BIO_VAULT AI</b><small id="aiSubtitle">LIVE_DB // OPENROUTER</small></div>
-            <div class="chat-head-actions"><button id="keyBtn" title="Set OpenRouter API Key">🔑</button><button id="minBtn" title="Close Terminal">✕</button></div>
+            <div class="chat-head-actions"><button id="keyBtn" title="Set OpenRouter API Key">🔑</button><button
+                    id="minBtn" title="Close Terminal">✕</button></div>
         </div>
         <div class="chat-body" id="log"></div>
         <div class="chips">
@@ -272,6 +751,263 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="bio-vault-3d.js"></script>
     <script src="bio-vault-app.js"></script>
+    <script>
+        /* =========================================================
+           SUPABASE OPERATOR AUTHENTICATION & SESSION CONTROLLER
+           ========================================================= */
+        (function initBioVaultAuth() {
+            const AUTH_STORAGE_KEY = 'biovault_operator_session_v1';
+            let authMode = 'signin';
+
+            const gate = document.getElementById('authGate');
+            const statusBox = document.getElementById('authStatusMsg');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const operatorBadge = document.getElementById('operatorBadge');
+
+            function setAuthStatus(message, type = '') {
+                if (!message) {
+                    statusBox.className = 'auth-status-msg';
+                    statusBox.textContent = '';
+                    return;
+                }
+                statusBox.textContent = message;
+                statusBox.className = `auth-status-msg show ${type}`.trim();
+            }
+
+            function getStoredSession() {
+                try {
+                    const raw = localStorage.getItem(AUTH_STORAGE_KEY) || sessionStorage.getItem(AUTH_STORAGE_KEY);
+                    if (!raw) return null;
+                    const parsed = JSON.parse(raw);
+                    if (parsed.expires_at && Date.now() > parsed.expires_at * 1000) {
+                        clearStoredSession();
+                        return null;
+                    }
+                    return parsed;
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            function saveSession(sessionData, remember) {
+                clearStoredSession();
+                const store = remember ? localStorage : sessionStorage;
+                store.setItem(AUTH_STORAGE_KEY, JSON.stringify(sessionData));
+            }
+
+            function clearStoredSession() {
+                localStorage.removeItem(AUTH_STORAGE_KEY);
+                sessionStorage.removeItem(AUTH_STORAGE_KEY);
+            }
+
+            function unlockTerminal(session) {
+                const label = session.full_name || session.email || 'OPERATOR';
+                if (operatorBadge) {
+                    operatorBadge.textContent = `OP: ${label.toUpperCase()}`;
+                    operatorBadge.title = `Signed in as ${session.email || label}`;
+                }
+                gate.classList.add('unlocked');
+                setAuthStatus('');
+                if (typeof window.refreshAll === 'function') {
+                    window.refreshAll();
+                }
+            }
+
+            function lockTerminal() {
+                if (operatorBadge) {
+                    operatorBadge.textContent = 'OP: LOCKED';
+                }
+                if (typeof window.goToSection === 'function') {
+                    window.goToSection(0);
+                }
+                gate.classList.remove('unlocked');
+                const passInput = document.getElementById('authPassword');
+                if (passInput) passInput.value = '';
+                setTimeout(() => {
+                    const emailInput = document.getElementById('authEmail');
+                    if (emailInput) emailInput.focus();
+                }, 120);
+            }
+
+            window.switchAuthMode = function (mode) {
+                authMode = mode;
+                const isSignUp = mode === 'signup';
+                document.getElementById('tabSignIn').classList.toggle('active', !isSignUp);
+                document.getElementById('tabSignIn').setAttribute('aria-selected', String(!isSignUp));
+                document.getElementById('tabSignUp').classList.toggle('active', isSignUp);
+                document.getElementById('tabSignUp').setAttribute('aria-selected', String(isSignUp));
+
+                document.getElementById('authNameField').style.display = isSignUp ? 'flex' : 'none';
+                document.getElementById('authSignInOptions').style.display = isSignUp ? 'none' : 'flex';
+                document.getElementById('authPassword').setAttribute('autocomplete', isSignUp ? 'new-password' : 'current-password');
+                submitBtn.textContent = isSignUp ? 'CREATE OPERATOR ACCOUNT ▶' : 'AUTHENTICATE TERMINAL ▶';
+                setAuthStatus('');
+            };
+
+            window.togglePasswordVisibility = function () {
+                const inp = document.getElementById('authPassword');
+                const btn = document.getElementById('togglePassBtn');
+                const isHidden = inp.type === 'password';
+                inp.type = isHidden ? 'text' : 'password';
+                btn.textContent = isHidden ? '🙈' : '👁';
+            };
+
+            window.handleAuthSubmit = async function (e) {
+                e.preventDefault();
+                const email = document.getElementById('authEmail').value.trim();
+                const password = document.getElementById('authPassword').value;
+                const fullName = document.getElementById('authFullName').value.trim();
+                const remember = document.getElementById('authRemember').checked;
+
+                if (!email || !password) {
+                    setAuthStatus('⚠️ Enter both institutional email and password.', 'err');
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                const prevLabel = submitBtn.textContent;
+                submitBtn.textContent = authMode === 'signup' ? 'PROVISIONING OPERATOR…' : 'VERIFYING CREDENTIALS…';
+                setAuthStatus('');
+
+                try {
+                    if (authMode === 'signup') {
+                        const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+                            method: 'POST',
+                            headers: {
+                                'apikey': SUPABASE_ANON_KEY,
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                email,
+                                password,
+                                data: { full_name: fullName || email.split('@')[0] }
+                            })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                            throw new Error(data.msg || data.error_description || data.error || 'Registration failed');
+                        }
+
+                        if (data.access_token) {
+                            const session = {
+                                access_token: data.access_token,
+                                email: data.user?.email || email,
+                                full_name: fullName || data.user?.user_metadata?.full_name || email.split('@')[0],
+                                expires_at: data.expires_at
+                            };
+                            saveSession(session, true);
+                            setAuthStatus('✅ Operator registered & verified. Launching terminal…', 'ok');
+                            setTimeout(() => unlockTerminal(session), 450);
+                        } else {
+                            setAuthStatus('✅ Confirmation link sent to your email. Verify your inbox, then sign in.', 'ok');
+                            window.switchAuthMode('signin');
+                        }
+                    } else {
+                        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+                            method: 'POST',
+                            headers: {
+                                'apikey': SUPABASE_ANON_KEY,
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ email, password })
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                            throw new Error(data.error_description || data.msg || 'Invalid email or password');
+                        }
+
+                        const session = {
+                            access_token: data.access_token,
+                            email: data.user?.email || email,
+                            full_name: data.user?.user_metadata?.full_name || email.split('@')[0],
+                            expires_at: data.expires_at
+                        };
+                        saveSession(session, remember);
+                        setAuthStatus('✅ Identity verified. Initializing BIO_VAULT HUD…', 'ok');
+                        setTimeout(() => unlockTerminal(session), 380);
+                    }
+                } catch (err) {
+                    setAuthStatus(`❌ AUTH_DENIED // ${err.message}`, 'err');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = prevLabel;
+                }
+            };
+
+            window.handlePasswordReset = async function () {
+                const email = document.getElementById('authEmail').value.trim();
+                if (!email) {
+                    setAuthStatus('⚠️ Enter your institutional email above first to receive a reset link.', 'err');
+                    document.getElementById('authEmail').focus();
+                    return;
+                }
+
+                try {
+                    const res = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+                        method: 'POST',
+                        headers: {
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ email })
+                    });
+                    if (!res.ok) {
+                        const data = await res.json();
+                        throw new Error(data.msg || data.error_description || 'Could not send reset email');
+                    }
+                    setAuthStatus(`✅ Password recovery link dispatched to ${email}.`, 'ok');
+                } catch (err) {
+                    setAuthStatus(`❌ RESET_ERR // ${err.message}`, 'err');
+                }
+            };
+
+            window.launchDemoSession = function () {
+                const demoSession = {
+                    access_token: 'demo_stage_token',
+                    email: 'admin@biovault.local',
+                    full_name: 'ADMIN_DEMO',
+                    expires_at: Math.floor(Date.now() / 1000) + 60 * 60 * 12
+                };
+                saveSession(demoSession, false);
+                unlockTerminal(demoSession);
+            };
+
+            window.signOutOperator = async function () {
+                const current = getStoredSession();
+                if (current && current.access_token && current.access_token !== 'demo_stage_token') {
+                    fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+                        method: 'POST',
+                        headers: {
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': `Bearer ${current.access_token}`
+                        }
+                    }).catch(() => { });
+                }
+                clearStoredSession();
+                lockTerminal();
+            };
+
+            // Prevent background wheel/touch/key navigation while auth gate is locked
+            ['wheel', 'touchmove'].forEach(evtName => {
+                gate.addEventListener(evtName, e => e.stopPropagation(), { passive: true });
+            });
+            window.addEventListener('keydown', e => {
+                if (!gate.classList.contains('unlocked')) {
+                    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Space'].includes(e.code)) {
+                        if (document.activeElement?.tagName !== 'INPUT') {
+                            e.stopImmediatePropagation();
+                        }
+                    }
+                }
+            }, true);
+
+            // Restore valid active session on page load
+            const existing = getStoredSession();
+            if (existing) {
+                unlockTerminal(existing);
+            }
+        })();
+    </script>
 </body>
 
 </html>
