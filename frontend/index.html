@@ -16,7 +16,7 @@
            ========================================================= */
         .bg-product-stage {
             transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-                        filter 0.6s ease;
+                filter 0.6s ease;
             will-change: transform;
         }
 
@@ -31,6 +31,7 @@
                 opacity: 0;
                 transform: translateX(-34%) scale(0.76);
             }
+
             100% {
                 opacity: 1;
                 transform: translateX(-18%) scale(1.04);
@@ -47,10 +48,12 @@
                 transform: translateX(-18%) scale(1.04);
                 filter: brightness(1);
             }
+
             42% {
                 transform: translateX(0%) scale(1.36);
                 filter: brightness(1.35) drop-shadow(0 0 36px rgba(0, 240, 255, 0.65));
             }
+
             100% {
                 transform: translateX(0%) scale(1);
                 filter: brightness(1);
@@ -70,16 +73,14 @@
             align-items: center;
             justify-content: flex-end;
             padding: max(16px, env(safe-area-inset-top)) clamp(20px, 6.5vw, 108px) max(16px, env(safe-area-inset-bottom)) 20px;
-            background: radial-gradient(
-                circle at 30% 50%,
-                rgba(0, 240, 255, 0.05) 0%,
-                rgba(2, 6, 16, 0.42) 55%,
-                rgba(2, 5, 14, 0.78) 100%
-            );
+            background: radial-gradient(circle at 30% 50%,
+                    rgba(0, 240, 255, 0.05) 0%,
+                    rgba(2, 6, 16, 0.42) 55%,
+                    rgba(2, 5, 14, 0.78) 100%);
             opacity: 1;
             visibility: visible;
             transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-                        visibility 0.4s ease;
+                visibility 0.4s ease;
         }
 
         #authGate.unlocked {
@@ -112,6 +113,7 @@
                 opacity: 0;
                 transform: translateY(16px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -170,12 +172,10 @@
             box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88), 0 0 36px var(--glow-primary, rgba(0, 240, 255, 0.16));
             padding: 26px 24px 22px;
             border-radius: 6px;
-            clip-path: polygon(
-                0 14px, 14px 0,
-                calc(100% - 14px) 0, 100% 14px,
-                100% calc(100% - 14px), calc(100% - 14px) 100%,
-                14px 100%, 0 calc(100% - 14px)
-            );
+            clip-path: polygon(0 14px, 14px 0,
+                    calc(100% - 14px) 0, 100% 14px,
+                    100% calc(100% - 14px), calc(100% - 14px) 100%,
+                    14px 100%, 0 calc(100% - 14px));
             animation: authBoot 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
             transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
         }
@@ -190,6 +190,7 @@
                 opacity: 0;
                 transform: translateY(18px) scale(0.98);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0) scale(1);
@@ -448,8 +449,8 @@
             color: var(--accent, #00f0ff);
             cursor: pointer;
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-                        background 0.2s ease,
-                        box-shadow 0.2s ease;
+                background 0.2s ease,
+                box-shadow 0.2s ease;
         }
 
         .settings-trigger:hover {
@@ -497,8 +498,8 @@
             transform: translateY(-8px) scale(0.97);
             transform-origin: top right;
             transition: opacity 0.22s ease,
-                        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                        visibility 0.22s ease;
+                transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0.22s ease;
         }
 
         .settings-popover.open {
@@ -513,7 +514,7 @@
             gap: 8px;
         }
 
-        .settings-section + .settings-section {
+        .settings-section+.settings-section {
             padding-top: 12px;
             border-top: 1px solid var(--line, rgba(0, 240, 255, 0.2));
         }
@@ -599,37 +600,46 @@
                 justify-content: center;
                 padding: 16px;
             }
+
             body.auth-locked .bg-product-stage {
                 transform: translateY(-22%) scale(0.86);
             }
+
             @keyframes productArriveStage {
                 0% {
                     opacity: 0;
                     transform: translateY(-38%) scale(0.65);
                 }
+
                 100% {
                     opacity: 1;
                     transform: translateY(-22%) scale(0.86);
                 }
             }
+
             @keyframes productWarpJump {
                 0% {
                     transform: translateY(-22%) scale(0.86);
                 }
+
                 42% {
                     transform: translateY(0%) scale(1.28);
                 }
+
                 100% {
                     transform: translateY(0%) scale(1);
                 }
             }
+
             .auth-product-hud {
                 display: none;
             }
+
             .auth-card {
                 margin-top: 130px;
                 padding: 20px 18px 18px;
             }
+
             .auth-form input {
                 font-size: 16px;
             }
@@ -661,8 +671,10 @@
             </div>
 
             <div class="auth-tabs" role="tablist">
-                <button type="button" class="auth-tab active" id="tabSignIn" role="tab" aria-selected="true" onclick="switchAuthMode('signin')">SIGN IN</button>
-                <button type="button" class="auth-tab" id="tabSignUp" role="tab" aria-selected="false" onclick="switchAuthMode('signup')">REGISTER</button>
+                <button type="button" class="auth-tab active" id="tabSignIn" role="tab" aria-selected="true"
+                    onclick="switchAuthMode('signin')">SIGN IN</button>
+                <button type="button" class="auth-tab" id="tabSignUp" role="tab" aria-selected="false"
+                    onclick="switchAuthMode('signup')">REGISTER</button>
             </div>
 
             <form class="auth-form" id="authForm" onsubmit="handleAuthSubmit(event)">
@@ -673,14 +685,17 @@
 
                 <div class="auth-field">
                     <label for="authEmail">Institutional Email</label>
-                    <input id="authEmail" type="email" placeholder="operator@institution.edu" autocomplete="email" required>
+                    <input id="authEmail" type="email" placeholder="operator@institution.edu" autocomplete="email"
+                        required>
                 </div>
 
                 <div class="auth-field">
                     <label for="authPassword">Security Passkey / Password</label>
                     <div class="auth-input-wrap">
-                        <input id="authPassword" type="password" placeholder="••••••••••••" autocomplete="current-password" minlength="6" required>
-                        <button type="button" class="auth-eye-btn" id="togglePassBtn" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">👁</button>
+                        <input id="authPassword" type="password" placeholder="••••••••••••"
+                            autocomplete="current-password" minlength="6" required>
+                        <button type="button" class="auth-eye-btn" id="togglePassBtn"
+                            onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">👁</button>
                     </div>
                 </div>
 
@@ -698,7 +713,8 @@
             </form>
 
             <div class="auth-divider">OR STAGE / LAB ACCESS</div>
-            <button type="button" class="auth-demo-btn" onclick="launchDemoSession()">⚡ ENTER WITH DEMO OPERATOR CREDENTIALS</button>
+            <button type="button" class="auth-demo-btn" onclick="launchDemoSession()">⚡ ENTER WITH DEMO OPERATOR
+                CREDENTIALS</button>
         </div>
     </div>
 
@@ -729,10 +745,11 @@
                     onclick="toggleSettingsMenu(event)" aria-label="Open System Settings" aria-expanded="false"
                     title="System Settings & Controls">
                     <span class="settings-trigger-dot" aria-hidden="true"></span>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="3" />
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
                     </svg>
                 </button>
             </section>
@@ -742,7 +759,8 @@
                 <div class="settings-section">
                     <span class="settings-label"><span>OPERATOR SESSION</span><span>AUTH</span></span>
                     <div class="settings-operator-row">
-                        <span class="status-pill operator-pill" id="operatorBadge" title="Authenticated Operator">OP: GUEST</span>
+                        <span class="status-pill operator-pill" id="operatorBadge" title="Authenticated Operator">OP:
+                            GUEST</span>
                         <button class="btn ghost signout-btn" onclick="closeSettingsMenu(); signOutOperator();"
                             title="Lock Terminal & Sign Out">⏻ SIGN OUT</button>
                     </div>
@@ -760,7 +778,7 @@
                     <span class="settings-label"><span>SYSTEM TELEMETRY</span><span>LIVE</span></span>
                     <div class="settings-status-stack">
                         <span class="status-pill auto-live" id="globalAutoPill" onclick="toggleContinuousVerify()"
-                            title="Click to stop Continuous ESP32 Scan">● AUTO-SCAN LIVE (STOP)</span>
+                            title="Click to stop Continuous Fingerprint Scan">● AUTO-SCAN LIVE (STOP)</span>
                         <span class="status-pill clock" id="liveClock">-- --- ---- • --:--:--</span>
                         <span class="status-pill"><span class="led" id="mqttDot"></span><span id="mqttStatus">MQTT:
                                 LINKING…</span></span>
@@ -836,12 +854,12 @@
                         <span class="sys-tag">SECTION_02 // CONTINUOUS BIOMETRICS CAPTURE</span>
                         <h2>Auto-Attendance Verification Stream</h2>
                         <p class="sub">Flip the single toggle button <strong>ON</strong> to continuously take students
-                            from the ESP32 + optical sensor, show their Name &amp; ID on the OLED, and stream
+                            from the fingerprint + optical sensor, show their Name &amp; ID on the OLED, and stream
                             <strong>Present</strong> records into the Result Sheet.
                         </p>
                         <div class="split-2">
                             <div class="blade-card spotlight-surface enter-slide enter-slide-d1">
-                                <h3><span>ESP32 Continuous Capture</span><span class="blade-id">AUTO_LOOP</span></h3>
+                                <h3><span>Fingerprint Continuous Capture</span><span class="blade-id">AUTO_LOOP</span></h3>
                                 <button class="auto-toggle-btn" id="autoScanToggle" onclick="toggleContinuousVerify()"
                                     aria-pressed="false">
                                     <div>
@@ -877,7 +895,7 @@
                                 <h3><span>Live Verified Feed</span><span class="blade-id" id="sessionScanCount">0
                                         CAPTURED</span></h3>
                                 <div class="live-stream-list" id="liveStreamList">
-                                    <div class="sub" style="padding:18px 8px;text-align:center;">Waiting for ESP32
+                                    <div class="sub" style="padding:18px 8px;text-align:center;">Waiting for fingerprint
                                         scans… Turn ON the continuous button to start logging students automatically.
                                     </div>
                                 </div>
@@ -1074,7 +1092,7 @@
             <button class="chip" data-q="Check slot 0">SLOT_0</button>
         </div>
         <div class="chat-input-row">
-            <input id="q" placeholder="Ask about templates, result sheet, or ESP32…" autocomplete="off">
+            <input id="q" placeholder="Ask about templates, result sheet, or fingerprint…" autocomplete="off">
             <button class="chat-send" id="send" aria-label="Send query">➤</button>
         </div>
     </div>
@@ -1392,7 +1410,7 @@
                             'apikey': SUPABASE_ANON_KEY,
                             'Authorization': `Bearer ${current.access_token}`
                         }
-                    }).catch(() => {});
+                    }).catch(() => { });
                 }
                 clearStoredSession();
                 lockTerminal();
