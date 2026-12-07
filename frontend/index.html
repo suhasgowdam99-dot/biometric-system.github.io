@@ -20,7 +20,6 @@
             will-change: transform;
         }
 
-        /* Bring the 3D product into the left showcase stage while locked */
         body.auth-locked .bg-product-stage {
             z-index: 981;
             transform: translateX(-18%) scale(1.04);
@@ -38,7 +37,6 @@
             }
         }
 
-        /* 3D product leaps forward and jumps into the main page on sign-in */
         .bg-product-stage.product-jumping {
             z-index: 985 !important;
             animation: productWarpJump 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
@@ -90,7 +88,6 @@
             pointer-events: none;
         }
 
-        /* Holographic callout framing the 3D product on the left side */
         .auth-product-hud {
             position: fixed;
             left: clamp(24px, 5vw, 76px);
@@ -430,10 +427,158 @@
             background: var(--grad-alt, rgba(0, 240, 255, 0.1));
         }
 
+        /* =========================================================
+           CLEAN TOPBAR + SETTINGS GEAR POPOVER MENU
+           ========================================================= */
+        .topbar-wrap {
+            position: relative;
+        }
+
+        .settings-trigger {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            min-height: 44px;
+            padding: 0;
+            display: inline-grid;
+            place-items: center;
+            background: var(--panel2, rgba(4, 9, 20, 0.92));
+            border: 1px solid var(--line-strong, rgba(0, 240, 255, 0.55));
+            border-radius: 4px;
+            color: var(--accent, #00f0ff);
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                        background 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .settings-trigger:hover {
+            background: var(--grad-alt, rgba(0, 240, 255, 0.14));
+            box-shadow: 0 0 18px var(--glow-primary, rgba(0, 240, 255, 0.25));
+        }
+
+        .settings-trigger svg {
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .settings-trigger.active svg {
+            transform: rotate(90deg);
+        }
+
+        .settings-trigger-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green, #00ff9d);
+            box-shadow: 0 0 8px var(--green, #00ff9d);
+        }
+
+        .settings-popover {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: min(360px, calc(100vw - 24px));
+            background: var(--panel, rgba(7, 14, 28, 0.96));
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--line-strong, rgba(0, 240, 255, 0.6));
+            border-radius: 6px;
+            padding: 16px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88), 0 0 28px var(--glow-primary, rgba(0, 240, 255, 0.16));
+            z-index: 975;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px) scale(0.97);
+            transform-origin: top right;
+            transition: opacity 0.22s ease,
+                        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.22s ease;
+        }
+
+        .settings-popover.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .settings-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .settings-section + .settings-section {
+            padding-top: 12px;
+            border-top: 1px solid var(--line, rgba(0, 240, 255, 0.2));
+        }
+
+        .settings-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted, #7b96b8);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .settings-theme-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: var(--panel2, rgba(4, 9, 20, 0.92));
+            border: 1px solid var(--line, rgba(0, 240, 255, 0.22));
+            border-radius: 4px;
+            padding: 4px;
+        }
+
+        .settings-theme-grid .theme-btn {
+            width: 100%;
+            text-align: center;
+            padding: 7px 10px;
+        }
+
+        .settings-status-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .settings-status-stack .status-pill {
+            width: 100%;
+            justify-content: flex-start;
+        }
+
+        .settings-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .settings-actions-grid .btn.ghost {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .settings-operator-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
         .operator-pill {
             color: var(--accent, #00f0ff) !important;
             border-color: var(--line-strong, rgba(0, 240, 255, 0.5)) !important;
-            max-width: 190px;
+            flex: 1;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -442,13 +587,13 @@
         .signout-btn {
             border-color: rgba(255, 42, 109, 0.45) !important;
             color: var(--red, #ff2a6d) !important;
+            white-space: nowrap;
         }
 
         .signout-btn:hover {
             background: rgba(255, 42, 109, 0.16) !important;
         }
 
-        /* Responsive adjustments for tablet/mobile so 3D product stays visible */
         @media (max-width: 900px) {
             #authGate {
                 justify-content: center;
@@ -578,26 +723,61 @@
                         <span class="brand-sub">NODE_01 // SUPABASE CLOUD TEMPLATES • R307 FLASH: ZERO</span>
                     </div>
                 </div>
-                <div class="status-row">
-                    <div class="theme-switcher" role="group" aria-label="Server Rack Theme">
+
+                <!-- Single Settings Trigger Icon -->
+                <button type="button" class="settings-trigger" id="settingsTriggerBtn"
+                    onclick="toggleSettingsMenu(event)" aria-label="Open System Settings" aria-expanded="false"
+                    title="System Settings & Controls">
+                    <span class="settings-trigger-dot" aria-hidden="true"></span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                </button>
+            </section>
+
+            <!-- Consolidated Settings Popover Panel -->
+            <div class="settings-popover" id="settingsPopover" role="menu" aria-label="System Settings">
+                <div class="settings-section">
+                    <span class="settings-label"><span>OPERATOR SESSION</span><span>AUTH</span></span>
+                    <div class="settings-operator-row">
+                        <span class="status-pill operator-pill" id="operatorBadge" title="Authenticated Operator">OP: GUEST</span>
+                        <button class="btn ghost signout-btn" onclick="closeSettingsMenu(); signOutOperator();"
+                            title="Lock Terminal & Sign Out">⏻ SIGN OUT</button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <span class="settings-label"><span>INTERFACE THEME</span><span>HUD</span></span>
+                    <div class="settings-theme-grid" role="group" aria-label="Server Rack Theme">
                         <button class="theme-btn active" data-set-theme="core">CORE_CYAN</button>
                         <button class="theme-btn" data-set-theme="matrix">MATRIX</button>
-                        <button class="theme-btn" data-set-theme="overclock">OVERCLOCK</button>
                     </div>
-                    <span class="status-pill auto-live" id="globalAutoPill" onclick="toggleContinuousVerify()"
-                        title="Click to stop Continuous ESP32 Scan">● AUTO-SCAN LIVE (STOP)</span>
-                    <span class="status-pill clock" id="liveClock">-- --- ---- • --:--:--</span>
-                    <span class="status-pill"><span class="led" id="mqttDot"></span><span id="mqttStatus">MQTT:
-                            LINKING…</span></span>
-                    <span class="status-pill"><span class="led" id="dbDot"></span><span id="dbStatus">DB:
-                            PROBING…</span></span>
-                    <span class="status-pill operator-pill" id="operatorBadge" title="Authenticated Operator">OP: GUEST</span>
-                    <button class="btn ghost" onclick="toggleChatPanel()">💬 AI</button>
-                    <button class="btn ghost" onclick="goToSection(0)">⌂ 3D</button>
-                    <button class="btn ghost" onclick="refreshAll()">↻ SYNC</button>
-                    <button class="btn ghost signout-btn" onclick="signOutOperator()" title="Lock Terminal & Sign Out">⏻ SIGN OUT</button>
                 </div>
-            </section>
+
+                <div class="settings-section">
+                    <span class="settings-label"><span>SYSTEM TELEMETRY</span><span>LIVE</span></span>
+                    <div class="settings-status-stack">
+                        <span class="status-pill auto-live" id="globalAutoPill" onclick="toggleContinuousVerify()"
+                            title="Click to stop Continuous ESP32 Scan">● AUTO-SCAN LIVE (STOP)</span>
+                        <span class="status-pill clock" id="liveClock">-- --- ---- • --:--:--</span>
+                        <span class="status-pill"><span class="led" id="mqttDot"></span><span id="mqttStatus">MQTT:
+                                LINKING…</span></span>
+                        <span class="status-pill"><span class="led" id="dbDot"></span><span id="dbStatus">DB:
+                                PROBING…</span></span>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <span class="settings-label"><span>TERMINAL CONTROLS</span><span>TOOLS</span></span>
+                    <div class="settings-actions-grid">
+                        <button class="btn ghost" onclick="closeSettingsMenu(); toggleChatPanel();">💬 AI</button>
+                        <button class="btn ghost" onclick="closeSettingsMenu(); goToSection(0);">⌂ 3D</button>
+                        <button class="btn ghost" onclick="refreshAll();">↻ SYNC</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <main class="stage-viewport" id="stageViewport">
@@ -905,6 +1085,11 @@
          ========================================================================= -->
     <script src="config.js"></script>
     <script>
+        // Ensure removed 'overclock' theme falls back cleanly to 'core'
+        if (localStorage.getItem('biovault_cyber_theme') === 'overclock') {
+            localStorage.setItem('biovault_cyber_theme', 'core');
+        }
+
         const CHATBOT_API_KEY = (window.BIO_VAULT_CONFIG && window.BIO_VAULT_CONFIG.CHATBOT_API_KEY) || '';
         const OPENROUTER_MODEL = 'openrouter/free';
         const SUPABASE_URL = 'https://xxjkujrihaguooycpevx.supabase.co';
@@ -915,6 +1100,39 @@
     <script src="bio-vault-3d.js"></script>
     <script src="bio-vault-app.js"></script>
     <script>
+        /* =========================================================
+           SETTINGS POPOVER CONTROLLER
+           ========================================================= */
+        (function initSettingsPopover() {
+            const trigger = document.getElementById('settingsTriggerBtn');
+            const popover = document.getElementById('settingsPopover');
+
+            window.toggleSettingsMenu = function (e) {
+                if (e) e.stopPropagation();
+                const isOpen = popover.classList.toggle('open');
+                trigger.classList.toggle('active', isOpen);
+                trigger.setAttribute('aria-expanded', String(isOpen));
+            };
+
+            window.closeSettingsMenu = function () {
+                popover.classList.remove('open');
+                trigger.classList.remove('active');
+                trigger.setAttribute('aria-expanded', 'false');
+            };
+
+            document.addEventListener('click', e => {
+                if (!popover.contains(e.target) && !trigger.contains(e.target)) {
+                    window.closeSettingsMenu();
+                }
+            });
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && popover.classList.contains('open')) {
+                    window.closeSettingsMenu();
+                }
+            });
+        })();
+
         /* =========================================================
            SUPABASE OPERATOR AUTH + 3D WARP JUMP CONTROLLER
            ========================================================= */
@@ -976,7 +1194,6 @@
                 setAuthStatus('');
 
                 if (with3DJump && productStage) {
-                    // 3D product surges forward into the center of the page with warp flash
                     productStage.classList.add('product-jumping');
                     if (warpFlash) warpFlash.classList.add('jump-flash');
 
@@ -1004,6 +1221,9 @@
             }
 
             function lockTerminal() {
+                if (typeof window.closeSettingsMenu === 'function') {
+                    window.closeSettingsMenu();
+                }
                 if (operatorBadge) {
                     operatorBadge.textContent = 'OP: LOCKED';
                 }
@@ -1178,7 +1398,6 @@
                 lockTerminal();
             };
 
-            // Prevent background wheel/touch/key navigation while auth gate is locked
             ['wheel', 'touchmove'].forEach(evtName => {
                 gate.addEventListener(evtName, e => e.stopPropagation(), { passive: true });
             });
@@ -1192,7 +1411,6 @@
                 }
             }, true);
 
-            // Restore valid active session on page load
             const existing = getStoredSession();
             if (existing) {
                 unlockTerminal(existing, false);
