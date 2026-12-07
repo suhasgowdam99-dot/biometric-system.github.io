@@ -170,7 +170,7 @@
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--line-strong, rgba(0, 240, 255, 0.6));
             box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88), 0 0 36px var(--glow-primary, rgba(0, 240, 255, 0.16));
-            padding: 26px 24px 22px;
+            padding: 26px 24px 24px;
             border-radius: 6px;
             clip-path: polygon(0 14px, 14px 0,
                     calc(100% - 14px) 0, 100% 14px,
@@ -388,44 +388,6 @@
             border-color: rgba(0, 255, 157, 0.55);
             background: rgba(0, 255, 157, 0.12);
             color: var(--green, #00ff9d);
-        }
-
-        .auth-divider {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 14px 0 10px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
-            color: var(--muted, #7b96b8);
-            letter-spacing: 0.08em;
-        }
-
-        .auth-divider::before,
-        .auth-divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--line, rgba(0, 240, 255, 0.22));
-        }
-
-        .auth-demo-btn {
-            width: 100%;
-            background: var(--panel2, rgba(4, 9, 20, 0.92));
-            color: var(--text, #e6f4ff);
-            border: 1px solid var(--line, rgba(0, 240, 255, 0.28));
-            border-radius: 4px;
-            padding: 10px 14px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11.5px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: border-color 0.2s ease, background 0.2s ease;
-        }
-
-        .auth-demo-btn:hover {
-            border-color: var(--accent, #00f0ff);
-            background: var(--grad-alt, rgba(0, 240, 255, 0.1));
         }
 
         /* =========================================================
@@ -711,10 +673,6 @@
 
                 <button type="submit" class="btn" id="authSubmitBtn">AUTHENTICATE &amp; ENTER ▶</button>
             </form>
-
-            <div class="auth-divider">OR STAGE / LAB ACCESS</div>
-            <button type="button" class="auth-demo-btn" onclick="launchDemoSession()">⚡ ENTER WITH DEMO OPERATOR
-                CREDENTIALS</button>
         </div>
     </div>
 
@@ -1390,20 +1348,9 @@
                 }
             };
 
-            window.launchDemoSession = function () {
-                const demoSession = {
-                    access_token: 'demo_stage_token',
-                    email: 'admin@biovault.local',
-                    full_name: 'ADMIN_DEMO',
-                    expires_at: Math.floor(Date.now() / 1000) + 60 * 60 * 12
-                };
-                saveSession(demoSession, false);
-                unlockTerminal(demoSession, true);
-            };
-
             window.signOutOperator = async function () {
                 const current = getStoredSession();
-                if (current && current.access_token && current.access_token !== 'demo_stage_token') {
+                if (current && current.access_token) {
                     fetch(`${SUPABASE_URL}/auth/v1/logout`, {
                         method: 'POST',
                         headers: {
