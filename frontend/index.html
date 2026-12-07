@@ -12,46 +12,180 @@
     <link rel="stylesheet" href="bio-vault.css">
     <style>
         /* =========================================================
-           PROFESSIONAL CYBERNETIC AUTHENTICATION GATEWAY
+           3D PRODUCT SHOWCASE + AUTHENTICATION GATEWAY
            ========================================================= */
+        .bg-product-stage {
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 0.6s ease;
+            will-change: transform;
+        }
+
+        /* Bring the 3D product into the left showcase stage while locked */
+        body.auth-locked .bg-product-stage {
+            z-index: 981;
+            transform: translateX(-18%) scale(1.04);
+            animation: productArriveStage 1.05s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes productArriveStage {
+            0% {
+                opacity: 0;
+                transform: translateX(-34%) scale(0.76);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(-18%) scale(1.04);
+            }
+        }
+
+        /* 3D product leaps forward and jumps into the main page on sign-in */
+        .bg-product-stage.product-jumping {
+            z-index: 985 !important;
+            animation: productWarpJump 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+        }
+
+        @keyframes productWarpJump {
+            0% {
+                transform: translateX(-18%) scale(1.04);
+                filter: brightness(1);
+            }
+            42% {
+                transform: translateX(0%) scale(1.36);
+                filter: brightness(1.35) drop-shadow(0 0 36px rgba(0, 240, 255, 0.65));
+            }
+            100% {
+                transform: translateX(0%) scale(1);
+                filter: brightness(1);
+            }
+        }
+
+        #warpFlash.jump-flash {
+            opacity: 0.88 !important;
+            transition: opacity 0.28s ease-out !important;
+        }
+
         #authGate {
             position: fixed;
             inset: 0;
-            z-index: 980;
+            z-index: 982;
             display: flex;
             align-items: center;
-            justify-content: center;
-            padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-            background: radial-gradient(circle at 50% 35%, rgba(3, 12, 28, 0.76) 0%, rgba(2, 5, 14, 0.94) 100%);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
+            justify-content: flex-end;
+            padding: max(16px, env(safe-area-inset-top)) clamp(20px, 6.5vw, 108px) max(16px, env(safe-area-inset-bottom)) 20px;
+            background: radial-gradient(
+                circle at 30% 50%,
+                rgba(0, 240, 255, 0.05) 0%,
+                rgba(2, 6, 16, 0.42) 55%,
+                rgba(2, 5, 14, 0.78) 100%
+            );
             opacity: 1;
             visibility: visible;
-            transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-                visibility 0.42s ease,
-                transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.4s ease;
         }
 
         #authGate.unlocked {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transform: scale(1.03);
+        }
+
+        /* Holographic callout framing the 3D product on the left side */
+        .auth-product-hud {
+            position: fixed;
+            left: clamp(24px, 5vw, 76px);
+            bottom: max(28px, env(safe-area-inset-bottom));
+            z-index: 983;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-width: 360px;
+            animation: hudFadeSlide 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        #authGate.unlocked .auth-product-hud {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+
+        @keyframes hudFadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-product-hud .hud-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--accent, #00f0ff);
+            background: rgba(4, 12, 26, 0.78);
+            border: 1px solid var(--line-strong, rgba(0, 240, 255, 0.45));
+            padding: 5px 11px;
+            border-radius: 3px;
+        }
+
+        .auth-product-hud .hud-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green, #00ff9d);
+            box-shadow: 0 0 8px var(--green, #00ff9d);
+        }
+
+        .auth-product-hud h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(20px, 2.3vw, 28px);
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            margin: 2px 0 0;
+            color: var(--text, #e6f4ff);
+            text-shadow: 0 0 24px rgba(0, 240, 255, 0.35);
+        }
+
+        .auth-product-hud p {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--muted, #7b96b8);
+            line-height: 1.45;
         }
 
         .auth-card {
             position: relative;
-            width: min(450px, 100%);
-            background: var(--panel, rgba(7, 14, 28, 0.92));
+            z-index: 984;
+            width: min(440px, 100%);
+            background: rgba(7, 14, 28, 0.84);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--line-strong, rgba(0, 240, 255, 0.6));
             box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88), 0 0 36px var(--glow-primary, rgba(0, 240, 255, 0.16));
-            padding: 28px 26px 24px;
+            padding: 26px 24px 22px;
             border-radius: 6px;
-            clip-path: polygon(0 14px, 14px 0,
-                    calc(100% - 14px) 0, 100% 14px,
-                    100% calc(100% - 14px), calc(100% - 14px) 100%,
-                    14px 100%, 0 calc(100% - 14px));
-            animation: authBoot 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+            clip-path: polygon(
+                0 14px, 14px 0,
+                calc(100% - 14px) 0, 100% 14px,
+                100% calc(100% - 14px), calc(100% - 14px) 100%,
+                14px 100%, 0 calc(100% - 14px)
+            );
+            animation: authBoot 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+        }
+
+        #authGate.unlocked .auth-card {
+            transform: translateX(36px) scale(0.95);
+            opacity: 0;
         }
 
         @keyframes authBoot {
@@ -59,7 +193,6 @@
                 opacity: 0;
                 transform: translateY(18px) scale(0.98);
             }
-
             to {
                 opacity: 1;
                 transform: translateY(0) scale(1);
@@ -71,7 +204,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .auth-brand {
@@ -120,7 +253,7 @@
             border: 1px solid var(--line, rgba(0, 240, 255, 0.22));
             border-radius: 4px;
             padding: 4px;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .auth-tab {
@@ -145,13 +278,13 @@
         .auth-form {
             display: flex;
             flex-direction: column;
-            gap: 13px;
+            gap: 12px;
         }
 
         .auth-field {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 5px;
         }
 
         .auth-field label {
@@ -263,7 +396,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            margin: 16px 0 12px;
+            margin: 14px 0 10px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 10.5px;
             color: var(--muted, #7b96b8);
@@ -315,11 +448,43 @@
             background: rgba(255, 42, 109, 0.16) !important;
         }
 
-        @media (max-width: 480px) {
-            .auth-card {
-                padding: 22px 18px 20px;
+        /* Responsive adjustments for tablet/mobile so 3D product stays visible */
+        @media (max-width: 900px) {
+            #authGate {
+                justify-content: center;
+                padding: 16px;
             }
-
+            body.auth-locked .bg-product-stage {
+                transform: translateY(-22%) scale(0.86);
+            }
+            @keyframes productArriveStage {
+                0% {
+                    opacity: 0;
+                    transform: translateY(-38%) scale(0.65);
+                }
+                100% {
+                    opacity: 1;
+                    transform: translateY(-22%) scale(0.86);
+                }
+            }
+            @keyframes productWarpJump {
+                0% {
+                    transform: translateY(-22%) scale(0.86);
+                }
+                42% {
+                    transform: translateY(0%) scale(1.28);
+                }
+                100% {
+                    transform: translateY(0%) scale(1);
+                }
+            }
+            .auth-product-hud {
+                display: none;
+            }
+            .auth-card {
+                margin-top: 130px;
+                padding: 20px 18px 18px;
+            }
             .auth-form input {
                 font-size: 16px;
             }
@@ -327,11 +492,17 @@
     </style>
 </head>
 
-<body class="product-only-mode">
+<body class="product-only-mode auth-locked">
     <!-- =========================================================
-         PROFESSIONAL OPERATOR SIGN-IN GATEWAY
+         3D PRODUCT SHOWCASE + OPERATOR SIGN-IN GATEWAY
          ========================================================= -->
     <div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authGateHeading">
+        <div class="auth-product-hud" aria-hidden="true">
+            <span class="hud-pill"><span class="hud-dot"></span>3D HARDWARE LIVE // READY</span>
+            <h2>BIO_VAULT</h2>
+            <p>MANTRA OPTICAL BIOMETRIC TERMINAL • AUTHENTICATE TO JUMP INTO LIVE VAULT</p>
+        </div>
+
         <div class="auth-card hud-corners spotlight-surface">
             <div class="auth-header">
                 <div class="auth-brand">
@@ -345,10 +516,8 @@
             </div>
 
             <div class="auth-tabs" role="tablist">
-                <button type="button" class="auth-tab active" id="tabSignIn" role="tab" aria-selected="true"
-                    onclick="switchAuthMode('signin')">SIGN IN</button>
-                <button type="button" class="auth-tab" id="tabSignUp" role="tab" aria-selected="false"
-                    onclick="switchAuthMode('signup')">REGISTER</button>
+                <button type="button" class="auth-tab active" id="tabSignIn" role="tab" aria-selected="true" onclick="switchAuthMode('signin')">SIGN IN</button>
+                <button type="button" class="auth-tab" id="tabSignUp" role="tab" aria-selected="false" onclick="switchAuthMode('signup')">REGISTER</button>
             </div>
 
             <form class="auth-form" id="authForm" onsubmit="handleAuthSubmit(event)">
@@ -359,17 +528,14 @@
 
                 <div class="auth-field">
                     <label for="authEmail">Institutional Email</label>
-                    <input id="authEmail" type="email" placeholder="operator@institution.edu" autocomplete="email"
-                        required>
+                    <input id="authEmail" type="email" placeholder="operator@institution.edu" autocomplete="email" required>
                 </div>
 
                 <div class="auth-field">
                     <label for="authPassword">Security Passkey / Password</label>
                     <div class="auth-input-wrap">
-                        <input id="authPassword" type="password" placeholder="••••••••••••"
-                            autocomplete="current-password" minlength="6" required>
-                        <button type="button" class="auth-eye-btn" id="togglePassBtn"
-                            onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">👁</button>
+                        <input id="authPassword" type="password" placeholder="••••••••••••" autocomplete="current-password" minlength="6" required>
+                        <button type="button" class="auth-eye-btn" id="togglePassBtn" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">👁</button>
                     </div>
                 </div>
 
@@ -383,18 +549,17 @@
 
                 <div id="authStatusMsg" class="auth-status-msg" role="status"></div>
 
-                <button type="submit" class="btn" id="authSubmitBtn">AUTHENTICATE TERMINAL ▶</button>
+                <button type="submit" class="btn" id="authSubmitBtn">AUTHENTICATE &amp; ENTER ▶</button>
             </form>
 
             <div class="auth-divider">OR STAGE / LAB ACCESS</div>
-            <button type="button" class="auth-demo-btn" onclick="launchDemoSession()">⚡ ENTER WITH DEMO OPERATOR
-                CREDENTIALS</button>
+            <button type="button" class="auth-demo-btn" onclick="launchDemoSession()">⚡ ENTER WITH DEMO OPERATOR CREDENTIALS</button>
         </div>
     </div>
 
     <div class="cyber-backdrop" aria-hidden="true"></div>
     <div class="cyber-grid" aria-hidden="true"></div>
-    <div class="bg-product-stage" aria-hidden="true">
+    <div class="bg-product-stage" id="bgProductStage" aria-hidden="true">
         <div class="float-orb orb-1"></div>
         <div class="float-orb orb-2"></div>
         <canvas id="bgProductCanvas"></canvas>
@@ -426,13 +591,11 @@
                             LINKING…</span></span>
                     <span class="status-pill"><span class="led" id="dbDot"></span><span id="dbStatus">DB:
                             PROBING…</span></span>
-                    <span class="status-pill operator-pill" id="operatorBadge" title="Authenticated Operator">OP:
-                        GUEST</span>
+                    <span class="status-pill operator-pill" id="operatorBadge" title="Authenticated Operator">OP: GUEST</span>
                     <button class="btn ghost" onclick="toggleChatPanel()">💬 AI</button>
                     <button class="btn ghost" onclick="goToSection(0)">⌂ 3D</button>
                     <button class="btn ghost" onclick="refreshAll()">↻ SYNC</button>
-                    <button class="btn ghost signout-btn" onclick="signOutOperator()" title="Lock Terminal & Sign Out">⏻
-                        SIGN OUT</button>
+                    <button class="btn ghost signout-btn" onclick="signOutOperator()" title="Lock Terminal & Sign Out">⏻ SIGN OUT</button>
                 </div>
             </section>
         </div>
@@ -753,7 +916,7 @@
     <script src="bio-vault-app.js"></script>
     <script>
         /* =========================================================
-           SUPABASE OPERATOR AUTHENTICATION & SESSION CONTROLLER
+           SUPABASE OPERATOR AUTH + 3D WARP JUMP CONTROLLER
            ========================================================= */
         (function initBioVaultAuth() {
             const AUTH_STORAGE_KEY = 'biovault_operator_session_v1';
@@ -763,6 +926,8 @@
             const statusBox = document.getElementById('authStatusMsg');
             const submitBtn = document.getElementById('authSubmitBtn');
             const operatorBadge = document.getElementById('operatorBadge');
+            const productStage = document.getElementById('bgProductStage');
+            const warpFlash = document.getElementById('warpFlash');
 
             function setAuthStatus(message, type = '') {
                 if (!message) {
@@ -800,14 +965,39 @@
                 sessionStorage.removeItem(AUTH_STORAGE_KEY);
             }
 
-            function unlockTerminal(session) {
+            function unlockTerminal(session, with3DJump = true) {
                 const label = session.full_name || session.email || 'OPERATOR';
                 if (operatorBadge) {
                     operatorBadge.textContent = `OP: ${label.toUpperCase()}`;
                     operatorBadge.title = `Signed in as ${session.email || label}`;
                 }
+
                 gate.classList.add('unlocked');
                 setAuthStatus('');
+
+                if (with3DJump && productStage) {
+                    // 3D product surges forward into the center of the page with warp flash
+                    productStage.classList.add('product-jumping');
+                    if (warpFlash) warpFlash.classList.add('jump-flash');
+
+                    setTimeout(() => {
+                        document.body.classList.remove('auth-locked');
+                        if (typeof window.goToSection === 'function') {
+                            window.goToSection(1);
+                        }
+                    }, 340);
+
+                    setTimeout(() => {
+                        if (warpFlash) warpFlash.classList.remove('jump-flash');
+                    }, 520);
+
+                    setTimeout(() => {
+                        productStage.classList.remove('product-jumping');
+                    }, 900);
+                } else {
+                    document.body.classList.remove('auth-locked');
+                }
+
                 if (typeof window.refreshAll === 'function') {
                     window.refreshAll();
                 }
@@ -820,6 +1010,7 @@
                 if (typeof window.goToSection === 'function') {
                     window.goToSection(0);
                 }
+                document.body.classList.add('auth-locked');
                 gate.classList.remove('unlocked');
                 const passInput = document.getElementById('authPassword');
                 if (passInput) passInput.value = '';
@@ -840,7 +1031,7 @@
                 document.getElementById('authNameField').style.display = isSignUp ? 'flex' : 'none';
                 document.getElementById('authSignInOptions').style.display = isSignUp ? 'none' : 'flex';
                 document.getElementById('authPassword').setAttribute('autocomplete', isSignUp ? 'new-password' : 'current-password');
-                submitBtn.textContent = isSignUp ? 'CREATE OPERATOR ACCOUNT ▶' : 'AUTHENTICATE TERMINAL ▶';
+                submitBtn.textContent = isSignUp ? 'CREATE ACCOUNT & ENTER ▶' : 'AUTHENTICATE & ENTER ▶';
                 setAuthStatus('');
             };
 
@@ -896,8 +1087,8 @@
                                 expires_at: data.expires_at
                             };
                             saveSession(session, true);
-                            setAuthStatus('✅ Operator registered & verified. Launching terminal…', 'ok');
-                            setTimeout(() => unlockTerminal(session), 450);
+                            setAuthStatus('✅ Operator registered & verified. Jumping into terminal…', 'ok');
+                            setTimeout(() => unlockTerminal(session, true), 280);
                         } else {
                             setAuthStatus('✅ Confirmation link sent to your email. Verify your inbox, then sign in.', 'ok');
                             window.switchAuthMode('signin');
@@ -923,8 +1114,8 @@
                             expires_at: data.expires_at
                         };
                         saveSession(session, remember);
-                        setAuthStatus('✅ Identity verified. Initializing BIO_VAULT HUD…', 'ok');
-                        setTimeout(() => unlockTerminal(session), 380);
+                        setAuthStatus('✅ Identity verified. Jumping into BIO_VAULT…', 'ok');
+                        setTimeout(() => unlockTerminal(session, true), 260);
                     }
                 } catch (err) {
                     setAuthStatus(`❌ AUTH_DENIED // ${err.message}`, 'err');
@@ -969,7 +1160,7 @@
                     expires_at: Math.floor(Date.now() / 1000) + 60 * 60 * 12
                 };
                 saveSession(demoSession, false);
-                unlockTerminal(demoSession);
+                unlockTerminal(demoSession, true);
             };
 
             window.signOutOperator = async function () {
@@ -981,7 +1172,7 @@
                             'apikey': SUPABASE_ANON_KEY,
                             'Authorization': `Bearer ${current.access_token}`
                         }
-                    }).catch(() => { });
+                    }).catch(() => {});
                 }
                 clearStoredSession();
                 lockTerminal();
@@ -1004,7 +1195,7 @@
             // Restore valid active session on page load
             const existing = getStoredSession();
             if (existing) {
-                unlockTerminal(existing);
+                unlockTerminal(existing, false);
             }
         })();
     </script>
